@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduHelper — FCAI Level 4 IS Finals Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-logo">EH</span>
+        <div>
+          <div class="brand-title">EduHelper</div>
+          <div class="brand-sub">FCAI Damietta · Level 4 IS Finals Hub (2026/2027)</div>
+        </div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-btn active" data-view="hub">Overview &amp; Schedule</button>
+        <button class="nav-btn" data-view="dv">Data Visualization <span class="pill pill-live">Ready</span></button>
+        <button class="theme-btn" id="themeToggle" title="Toggle theme">☀️</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== HUB VIEW ==================== -->
+    <section id="view-hub" class="view active">
+      <div class="section-header">
+        <div>
+          <h2>Finals Exam Schedule</h2>
+          <p class="muted">Fall 2026/2027 · FCAI Damietta — Level 4 IS &amp; Machine Learning</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-ghost btn-sm" href="https://fcai-schedule.vercel.app/" target="_blank" rel="noopener">Official Schedule App ↗</a>
+          <a class="btn btn-ghost btn-sm" href="https://fcai-du-level3.notion.site/fcai-level-4-first-term" target="_blank" rel="noopener">Level 4 Notion Hub ↗</a>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table" id="scheduleTable">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Countdown</th>
+              <th>Course</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="section-header" style="margin-top: 2.5rem;">
+        <div>
+          <h2>Courses Directory</h2>
+          <p class="muted">Data Visualization is ready to study; other courses include exam notes and links ready to expand.</p>
+        </div>
+      </div>
+      <div class="course-grid" id="courseGrid"></div>
+    </section>
+
+    <!-- ==================== DATA VISUALIZATION VIEW ==================== -->
+    <section id="view-dv" class="view">
+      <div class="course-hero">
+        <div class="course-hero-top">
+          <div>
+            <div class="eyebrow">Thu Dec 31, 2026 · 1:00 – 3:00 PM</div>
+            <h1>Data Visualization — Complete Exam Guide</h1>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-card scope-ok">
+            <div class="scope-title">✅ Part 1 Included (Theory &amp; Problems)</div>
+            <p><strong>Ch. 1–2 Official Slides (pp. 1–110)</strong> + <strong>all slide &amp; board problems</strong> (Task 1, Task 3, Minkowski, Binary/Jaccard, Nominal, Cosine).</p>
+          </div>
+          <div class="scope-card scope-ok">
+            <div class="scope-title">✅ Part 2 Included (Python Visualization)</div>
+            <p>Slides <strong>1 – 100</strong> only — stops at Folium <strong>Multiple markers (<code>MarkerCluster</code>)</strong>. Remaining 28 slides are not required.</p>
+          </div>
+          <div class="scope-card scope-warn">
+            <div class="scope-title">🚫 Confirmed Excluded</div>
+            <p><strong>Ordinal</strong> &amp; <strong>Mixed-type</strong> dissimilarity formulas (confirmed Oct 27), plus Python slides after slide 100. <strong>No oral exam</strong> (project only).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dv-toolbar">
+        <div class="tabs" id="dvTabs">
+          <button class="tab-btn active" data-tab="lectures">📘 Part 1: Official Slides</button>
+          <button class="tab-btn" data-tab="recordings">🎙️ Lecture Insights</button>
+          <button class="tab-btn" data-tab="python">🐍 Part 2: Python</button>
+          <button class="tab-btn" data-tab="formulas">🧾 Formulas</button>
+          <button class="tab-btn" data-tab="problems">✍️ Solved Problems</button>
+          <button class="tab-btn" data-tab="qa">📝 Key Theory Q&amp;A</button>
+          <button class="tab-btn" data-tab="quiz">🎯 Practice Quiz</button>
+          <button class="tab-btn" data-tab="resources">🔗 Past Exam &amp; Links</button>
+        </div>
+        <div class="search-wrap">
+          <input type="search" id="dvSearch" placeholder="Search concepts, formulas, Q&A..." />
+        </div>
+      </div>
+
+      <div id="dvTabContent"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>EduHelper · Built for FCAI Damietta Level 4 IS (2026/2027)</span>
+      <span class="muted">Drop lecture recordings anytime to expand notes &amp; add new courses.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

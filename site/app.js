@@ -1,0 +1,264 @@
+(() => {
+  const { courses, dv } = window.EDU_DATA;
+
+  // Theme toggle
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  const savedTheme = localStorage.getItem("eduhelper_theme") || "dark";
+  root.setAttribute("data-theme", savedTheme);
+  themeBtn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("eduhelper_theme", next);
+    themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+  });
+
+  // View switching
+  const views = { hub: document.getElementById("view-hub"), dv: document.getElementById("view-dv") };
+  const navBtns = document.querySelectorAll(".nav-btn[data-view]");
+  function switchView(name) {
+    Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    navBtns.forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  navBtns.forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  document.getElementById("brandHome").addEventListener("click", () => switchView("hub"));
+  document.querySelectorAll("[data-jump]").forEach((el) =>
+    el.addEventListener("click", () => switchView(el.dataset.jump))
+  );
+
+  // Countdown helper
+  function daysUntil(isoDate) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = new Date(isoDate + "T00:00:00");
+    return Math.round((target - today) / 86400000);
+  }
+  function formatCountdown(days) {
+    if (days < 0) return `<span class="pill pill-soon">Passed</span>`;
+    if (days === 0) return `<span class="pill pill-urgent">Today!</span>`;
+    if (days <= 10) return `<span class="pill pill-urgent">In ${days}d</span>`;
+    if (days <= 20) return `<span class="pill pill-warn">In ${days}d</span>`;
+    return `<span class="pill pill-accent">In ${days}d</span>`;
+  }
+
+  // Schedule table
+  const scheduleTbody = document.querySelector("#scheduleTable tbody");
+  function renderSchedule() {
+    scheduleTbody.innerHTML = courses.map((c) => `
+      <tr>
+        <td><strong>${c.dateLabel}</strong><div class="muted" style="font-size:0.78rem;">${c.time}</div></td>
+        <td>${formatCountdown(daysUntil(c.date))}</td>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.ready ? '<span class="pill pill-live">Guide Ready</span>' : '<span class="pill pill-soon">Coming Soon</span>'}</td>
+        <td>${c.ready ? `<button class="btn btn-primary btn-sm" data-open-dv>Study →</button>` : `<span class="muted" style="font-size:0.8rem;">—</span>`}</td>
+      </tr>
+    `).join("");
+    scheduleTbody.querySelectorAll("[data-open-dv]").forEach((b) => b.addEventListener("click", () => switchView("dv")));
+  }
+  renderSchedule();
+
+  // Course Directory Grid
+  document.getElementById("courseGrid").innerHTML = courses.map((c) => `
+    <article class="course-card">
+      <div class="course-card-head">
+        <h3>${c.name}</h3>
+        ${c.ready ? '<span class="pill pill-live">Ready</span>' : '<span class="pill pill-soon">Coming Soon</span>'}
+      </div>
+      <div class="course-meta">${c.dateLabel} · ${c.time}</div>
+      <div class="course-note">${c.note}</div>
+      ${c.ready ? '<div style="margin-top:auto;padding-top:0.35rem;"><button class="btn btn-primary btn-sm" data-open-dv>Open Guide →</button></div>' : ''}
+    </article>
+  `).join("");
+  document.querySelectorAll("#courseGrid [data-open-dv]").forEach((b) => b.addEventListener("click", () => switchView("dv")));
+
+  // ==================== DATA VISUALIZATION TABS ====================
+  let currentTab = "lectures";
+  let searchQuery = "";
+  let qaFilter = "all";
+  let quizAnswers = {};
+
+  const dvTabContent = document.getElementById("dvTabContent");
+  const dvTabs = document.querySelectorAll("#dvTabs .tab-btn");
+  const dvSearch = document.getElementById("dvSearch");
+
+  function matchesSearch(text) {
+    if (!searchQuery) return true;
+    return text.toLowerCase().includes(searchQuery.toLowerCase());
+  }
+
+  function renderDVTab() {
+    if (currentTab === "lectures") {
+      const items = dv.lectures.filter((lec) =>
+        matchesSearch(lec.title + " " + lec.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      dvTabContent.innerHTML = items.length ? items.map((lec) => `
+        <div class="card">
+          <h3>${lec.title} <span class="pill pill-accent">${lec.badge}</span></h3>
+          ${lec.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No lecture notes matched "<strong>${searchQuery}</strong>".</div>`;
+    }
+
+    else if (currentTab === "recordings") {
+      const items = (dv.recordings || []).filter((r) => matchesSearch(r.title + " " + r.body));
+      dvTabContent.innerHTML = items.length ? items.map((r) => `
+        <div class="card">
+          <h3>${r.title} <span class="pill pill-live">${r.badge}</span></h3>
+          ${r.body}
+        </div>
+      `).join("") : `<div class="card">No lecture recording notes matched "<strong>${searchQuery}</strong>".</div>`;
+    }
+
+    else if (currentTab === "python") {
+      const items = dv.python.filter((p) => matchesSearch(p.title + " " + p.body));
+      dvTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card"><h3>${p.title}</h3>${p.body}</div>
+      `).join("") : `<div class="card">No Python notes matched "<strong>${searchQuery}</strong>".</div>`;
+    }
+
+    else if (currentTab === "formulas") {
+      const items = dv.formulas.filter((f) => matchesSearch(f.name + " " + f.expr + " " + f.note));
+      dvTabContent.innerHTML = `
+        <div class="formula-grid">
+          ${items.map((f) => `
+            <div class="formula-card">
+              <div class="formula-name">${f.name}</div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="formula-note">${f.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (currentTab === "problems") {
+      const items = dv.problems.filter((p) => matchesSearch(p.title + " " + p.body));
+      dvTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-live">${p.tag}</span></h3>
+          ${p.body}
+        </div>
+      `).join("") : `<div class="card">No solved problems matched "<strong>${searchQuery}</strong>".</div>`;
+    }
+
+    else if (currentTab === "qa") {
+      const tierBadge = {
+        past: '<span class="pill pill-urgent">Past Exam ✅</span>',
+        prof: '<span class="pill pill-accent">Core List 📋</span>',
+        high: '<span class="pill pill-warn">High Yield ⭐</span>',
+        bonus: '<span class="pill pill-soon">Bonus 💡</span>'
+      };
+      const items = dv.qa.filter((item) =>
+        (qaFilter === "all" || item.tier === qaFilter) && matchesSearch(item.q + " " + item.a)
+      );
+      dvTabContent.innerHTML = `
+        <div class="filter-row">
+          ${[
+            ["all", `All (${dv.qa.length})`],
+            ["past", `Past Exam (${dv.qa.filter(x => x.tier === "past").length})`],
+            ["prof", `Core List (${dv.qa.filter(x => x.tier === "prof").length})`],
+            ["high", `High Yield (${dv.qa.filter(x => x.tier === "high").length})`],
+            ["bonus", `Bonus (${dv.qa.filter(x => x.tier === "bonus").length})`]
+          ].map(([k, lbl]) => `<button class="tab-btn ${qaFilter === k ? "active" : ""}" data-qa-filter="${k}">${lbl}</button>`).join("")}
+        </div>
+        ${items.map((item, idx) => `
+          <div class="qa-item ${idx < 3 ? "open" : ""}">
+            <button class="qa-head">
+              <span>Q${item.id}. ${item.q}</span>
+              <span>${tierBadge[item.tier]}</span>
+            </button>
+            <div class="qa-body">${item.a}</div>
+          </div>
+        `).join("")}
+      `;
+      dvTabContent.querySelectorAll("[data-qa-filter]").forEach((b) =>
+        b.addEventListener("click", () => { qaFilter = b.dataset.qaFilter; renderDVTab(); })
+      );
+      dvTabContent.querySelectorAll(".qa-head").forEach((h) =>
+        h.addEventListener("click", () => h.parentElement.classList.toggle("open"))
+      );
+    }
+
+    else if (currentTab === "quiz") {
+      const answered = Object.keys(quizAnswers).length;
+      const score = Object.entries(quizAnswers).filter(([i, v]) => dv.quiz[i].ans === v).length;
+      dvTabContent.innerHTML = `
+        <div class="quiz-scorebar">
+          <div><strong>Score:</strong> ${score} / ${dv.quiz.length} <span class="muted">(${answered} answered)</span></div>
+          <button class="btn btn-ghost btn-sm" id="resetQuiz">Reset Quiz</button>
+        </div>
+        ${dv.quiz.map((item, i) => {
+          const picked = quizAnswers[i];
+          const isDone = picked !== undefined;
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q">${i + 1}. ${item.q}</div>
+              <div class="quiz-opts">
+                ${item.opts.map((opt, j) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (j === item.ans) cls += " correct";
+                    else if (j === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-q="${i}" data-o="${j}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + j)}. ${opt}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">💡 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      document.getElementById("resetQuiz").addEventListener("click", () => { quizAnswers = {}; renderDVTab(); });
+      dvTabContent.querySelectorAll(".quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          renderDVTab();
+        });
+      });
+    }
+
+    else if (currentTab === "resources") {
+      dvTabContent.innerHTML = `
+        <div class="card">
+          <h3>Past Final Exam Recall (2026) <span class="pill pill-urgent">Must Practice</span></h3>
+          <ul>
+            <li><strong>Q1 (MCQ):</strong> 10 conceptual multiple-choice questions.</li>
+            <li><strong>Q2 (Written — 5 parts):</strong>
+              <ol>
+                <li><strong>Jaccard Dissimilarity + Dissimilarity Matrix:</strong> Table of 3 students × subjects (<code>y</code>/<code>n</code>) → compute Jaccard dissimilarity for each pair and construct the dissimilarity matrix.</li>
+                <li><strong>4-Country Table + Transpose + Box Plots:</strong> Construct a 4-country dataset (from book), compute its transpose, draw box plots, and explain Box Plot.</li>
+                <li><strong>Data Dispersion &amp; Measuring Central Tendency.</strong></li>
+                <li><strong>Data Visual Analytic Pipeline.</strong></li>
+                <li><strong>Special Cases of Minkowski Distance</strong> (<code>L₁</code>, <code>L₂</code>, <code>L∞</code>).</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+        <div class="link-list">
+          ${dv.links.map((l) => `
+            <a class="link-card" href="${l.url}" target="_blank" rel="noopener">
+              <strong>${l.title} ↗</strong>
+              <span>${l.desc}</span>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    }
+  }
+
+  dvTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      currentTab = b.dataset.tab;
+      dvTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderDVTab();
+    });
+  });
+  dvSearch.addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim();
+    renderDVTab();
+  });
+
+  renderDVTab();
+})();
