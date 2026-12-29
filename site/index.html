@@ -21,6 +21,7 @@
       </div>
       <nav class="top-nav">
         <button class="nav-btn active" data-view="hub">Overview &amp; Schedule</button>
+        <button class="nav-btn" data-view="ml">Machine Learning <span class="pill pill-live">Ready</span></button>
         <button class="nav-btn" data-view="dv">Data Visualization <span class="pill pill-live">Ready</span></button>
         <button class="theme-btn" id="themeToggle" title="Toggle theme">☀️</button>
       </nav>
@@ -59,10 +60,53 @@
       <div class="section-header" style="margin-top: 2.5rem;">
         <div>
           <h2>Courses Directory</h2>
-          <p class="muted">Data Visualization is ready to study; other courses include exam notes and links ready to expand.</p>
+          <p class="muted">Machine Learning &amp; Data Visualization are ready to study; other courses include exam notes ready to expand.</p>
         </div>
       </div>
       <div class="course-grid" id="courseGrid"></div>
+    </section>
+
+    <!-- ==================== MACHINE LEARNING VIEW ==================== -->
+    <section id="view-ml" class="view">
+      <div class="course-hero">
+        <div class="course-hero-top">
+          <div>
+            <div class="eyebrow">Wed Dec 30, 2026 · 1:00 – 3:00 PM · 50 Marks</div>
+            <h1>Machine Learning — Complete Exam Guide</h1>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-card scope-ok">
+            <div class="scope-title">✅ Full Exam Scope</div>
+            <p>All <strong>3 Textbook Parts</strong> (Part I, II, III) + <strong>CNN Size Formula &amp; Example</strong> (from CS-group photos) + <strong>140 Official MCQs</strong>.</p>
+          </div>
+          <div class="scope-card scope-ok">
+            <div class="scope-title">📝 Format (50 Marks)</div>
+            <p><strong>25 Marks Theory MCQ</strong> (write answer letter only) + <strong>25 Marks Essay / Manual Problems</strong> (state algorithm in steps or solve manually — <strong>no code</strong>).</p>
+          </div>
+          <div class="scope-card scope-warn">
+            <div class="scope-title">⚠️ Exam Rules</div>
+            <p><strong>Calculators allowed.</strong> <strong>NO PENCIL</strong> allowed in the exam booklet (pen only!). Remember: <strong>k-NN is Instance-Based</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dv-toolbar">
+        <div class="tabs" id="mlTabs">
+          <button class="tab-btn active" data-tab="alerts">🔥 Exam Alerts &amp; Photos</button>
+          <button class="tab-btn" data-tab="parts">📘 Book Parts I–III</button>
+          <button class="tab-btn" data-tab="algorithms">📋 Algorithms in Steps</button>
+          <button class="tab-btn" data-tab="formulas">🧾 Formulas</button>
+          <button class="tab-btn" data-tab="problems">✍️ Solved Problems</button>
+          <button class="tab-btn" data-tab="mcqs">🎯 140 Official MCQs</button>
+        </div>
+        <div class="search-wrap">
+          <input type="search" id="mlSearch" placeholder="Search ML topics, formulas, MCQs..." />
+        </div>
+      </div>
+
+      <div id="mlTabContent"></div>
     </section>
 
     <!-- ==================== DATA VISUALIZATION VIEW ==================== -->
@@ -119,6 +163,8 @@
   </footer>
 
   <script src="data.js"></script>
+  <script src="ml_data.js"></script>
+  <script src="ml_mcqs.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

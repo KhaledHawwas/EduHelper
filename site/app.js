@@ -1,5 +1,7 @@
 (() => {
   const { courses, dv } = window.EDU_DATA;
+  const ml = window.ML_DATA;
+  const mlMcqs = window.ML_MCQS || [];
 
   // Theme toggle
   const root = document.documentElement;
@@ -15,7 +17,11 @@
   });
 
   // View switching
-  const views = { hub: document.getElementById("view-hub"), dv: document.getElementById("view-dv") };
+  const views = {
+    hub: document.getElementById("view-hub"),
+    ml: document.getElementById("view-ml"),
+    dv: document.getElementById("view-dv")
+  };
   const navBtns = document.querySelectorAll(".nav-btn[data-view]");
   function switchView(name) {
     Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === name));
@@ -52,10 +58,10 @@
         <td>${formatCountdown(daysUntil(c.date))}</td>
         <td><strong>${c.name}</strong></td>
         <td>${c.ready ? '<span class="pill pill-live">Guide Ready</span>' : '<span class="pill pill-soon">Coming Soon</span>'}</td>
-        <td>${c.ready ? `<button class="btn btn-primary btn-sm" data-open-dv>Study →</button>` : `<span class="muted" style="font-size:0.8rem;">—</span>`}</td>
+        <td>${c.ready ? `<button class="btn btn-primary btn-sm" data-open-course="${c.id}">Study →</button>` : `<span class="muted" style="font-size:0.8rem;">—</span>`}</td>
       </tr>
     `).join("");
-    scheduleTbody.querySelectorAll("[data-open-dv]").forEach((b) => b.addEventListener("click", () => switchView("dv")));
+    scheduleTbody.querySelectorAll("[data-open-course]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.openCourse)));
   }
   renderSchedule();
 
@@ -68,10 +74,10 @@
       </div>
       <div class="course-meta">${c.dateLabel} · ${c.time}</div>
       <div class="course-note">${c.note}</div>
-      ${c.ready ? '<div style="margin-top:auto;padding-top:0.35rem;"><button class="btn btn-primary btn-sm" data-open-dv>Open Guide →</button></div>' : ''}
+      ${c.ready ? `<div style="margin-top:auto;padding-top:0.35rem;"><button class="btn btn-primary btn-sm" data-open-course="${c.id}">Open Guide →</button></div>` : ''}
     </article>
   `).join("");
-  document.querySelectorAll("#courseGrid [data-open-dv]").forEach((b) => b.addEventListener("click", () => switchView("dv")));
+  document.querySelectorAll("#courseGrid [data-open-course]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.openCourse)));
 
   // ==================== DATA VISUALIZATION TABS ====================
   let currentTab = "lectures";
@@ -215,6 +221,180 @@
         btn.addEventListener("click", () => {
           quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
           renderDVTab();
+
+  // ==================== MACHINE LEARNING TABS ====================
+  let mlTab = "alerts";
+  let mlQuery = "";
+  let mlPartFilter = "All";
+  let mlStudyMode = false;
+  let mlShuffleOpts = false;
+  let mlAnswers = {};
+  let mlOptionOrders = {};
+
+  const mlTabContent = document.getElementById("mlTabContent");
+  const mlTabs = document.querySelectorAll("#mlTabs .tab-btn");
+  const mlSearch = document.getElementById("mlSearch");
+
+  function mlMatches(text) {
+    if (!mlQuery) return true;
+    return text.toLowerCase().includes(mlQuery.toLowerCase());
+  }
+
+  function getOptOrder(key) {
+    if (!mlShuffleOpts) return [0, 1, 2, 3];
+    if (!mlOptionOrders[key]) {
+      const arr = [0, 1, 2, 3];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      mlOptionOrders[key] = arr;
+    }
+    return mlOptionOrders[key];
+  }
+
+  function renderMLTab() {
+    if (!ml || !mlTabContent) return;
+
+    if (mlTab === "alerts") {
+      const items = ml.alerts.filter((a) => mlMatches(a.title + " " + a.body));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-urgent">${a.badge}</span></h3>
+          ${a.body}
+        </div>
+      `).join("") : `<div class="card">No alerts matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "parts") {
+      const items = ml.parts.filter((p) =>
+        mlMatches(p.title + " " + p.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-accent">${p.badge}</span></h3>
+          ${p.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No summary sections matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "algorithms") {
+      const items = ml.algorithms.filter((a) => mlMatches(a.title + " " + a.steps.join(" ")));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-live">Essay Ready</span></h3>
+          <ol>${a.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+        </div>
+      `).join("") : `<div class="card">No algorithms matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "formulas") {
+      const items = ml.formulas.filter((f) => mlMatches(f.name + " " + f.expr + " " + f.note));
+      mlTabContent.innerHTML = `
+        <div class="formula-grid">
+          ${items.map((f) => `
+            <div class="formula-card">
+              <div class="formula-name">${f.name}</div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="formula-note">${f.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (mlTab === "problems") {
+      const items = ml.problems.filter((p) => mlMatches(p.title + " " + p.body));
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-live">${p.tag}</span></h3>
+          ${p.body}
+        </div>
+      `).join("") : `<div class="card">No problems matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "mcqs") {
+      const filtered = mlMcqs.filter((item) =>
+        (mlPartFilter === "All" || item.part === mlPartFilter) &&
+        mlMatches(item.q + " " + item.opts.join(" ") + " " + item.exp)
+      );
+      const answeredCount = Object.keys(mlAnswers).length;
+      const correctCount = Object.entries(mlAnswers).filter(([k, v]) => {
+        const [part, num] = k.split("::");
+        const found = mlMcqs.find((x) => x.part === part && String(x.num) === num);
+        return found && found.ans === v;
+      }).length;
+
+      mlTabContent.innerHTML = `
+        <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${mlMcqs.length} official MCQs)</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="toggleMlStudy">${mlStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
+            <button class="btn btn-ghost btn-sm" id="toggleMlShuffle">${mlShuffleOpts ? "Unshuffle Options" : "Shuffle Options"}</button>
+            <button class="btn btn-ghost btn-sm" id="resetMlQuiz">Reset Score</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          ${[
+            ["All", "All (140)"],
+            ["Part I", "Part I (80)"],
+            ["Part II", "Part II (40)"],
+            ["Part III", "Part III (20)"]
+          ].map(([k, lbl]) => `<button class="tab-btn ${mlPartFilter === k ? "active" : ""}" data-ml-part="${k}">${lbl}</button>`).join("")}
+        </div>
+        ${filtered.map((item) => {
+          const key = `${item.part}::${item.num}`;
+          const picked = mlAnswers[key];
+          const isDone = mlStudyMode || picked !== undefined;
+          const order = getOptOrder(key);
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q"><span class="pill pill-accent" style="margin-right:0.4rem;">${item.part} · Q${item.num}</span> ${item.q}</div>
+              <div class="quiz-opts">
+                ${order.map((origIdx, dispIdx) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (origIdx === item.ans) cls += " correct";
+                    else if (origIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-ml-key="${key}" data-ml-opt="${origIdx}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + dispIdx)}. ${item.opts[origIdx]}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">💡 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      document.getElementById("toggleMlStudy").addEventListener("click", () => { mlStudyMode = !mlStudyMode; renderMLTab(); });
+      document.getElementById("toggleMlShuffle").addEventListener("click", () => { mlShuffleOpts = !mlShuffleOpts; mlOptionOrders = {}; renderMLTab(); });
+      document.getElementById("resetMlQuiz").addEventListener("click", () => { mlAnswers = {}; renderMLTab(); });
+      mlTabContent.querySelectorAll("[data-ml-part]").forEach((b) =>
+        b.addEventListener("click", () => { mlPartFilter = b.dataset.mlPart; renderMLTab(); })
+      );
+      mlTabContent.querySelectorAll("[data-ml-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mlAnswers[btn.dataset.mlKey] = Number(btn.dataset.mlOpt);
+          renderMLTab();
+        });
+      });
+    }
+  }
+
+  mlTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      mlTab = b.dataset.tab;
+      mlTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderMLTab();
+    });
+  });
+  if (mlSearch) {
+    mlSearch.addEventListener("input", (e) => {
+      mlQuery = e.target.value.trim();
+      renderMLTab();
+    });
+  }
+  renderMLTab();
         });
       });
     }
@@ -253,12 +433,534 @@
       currentTab = b.dataset.tab;
       dvTabs.forEach((x) => x.classList.toggle("active", x === b));
       renderDVTab();
+
+  // ==================== MACHINE LEARNING TABS ====================
+  let mlTab = "alerts";
+  let mlQuery = "";
+  let mlPartFilter = "All";
+  let mlStudyMode = false;
+  let mlShuffleOpts = false;
+  let mlAnswers = {};
+  let mlOptionOrders = {};
+
+  const mlTabContent = document.getElementById("mlTabContent");
+  const mlTabs = document.querySelectorAll("#mlTabs .tab-btn");
+  const mlSearch = document.getElementById("mlSearch");
+
+  function mlMatches(text) {
+    if (!mlQuery) return true;
+    return text.toLowerCase().includes(mlQuery.toLowerCase());
+  }
+
+  function getOptOrder(key) {
+    if (!mlShuffleOpts) return [0, 1, 2, 3];
+    if (!mlOptionOrders[key]) {
+      const arr = [0, 1, 2, 3];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      mlOptionOrders[key] = arr;
+    }
+    return mlOptionOrders[key];
+  }
+
+  function renderMLTab() {
+    if (!ml || !mlTabContent) return;
+
+    if (mlTab === "alerts") {
+      const items = ml.alerts.filter((a) => mlMatches(a.title + " " + a.body));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-urgent">${a.badge}</span></h3>
+          ${a.body}
+        </div>
+      `).join("") : `<div class="card">No alerts matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "parts") {
+      const items = ml.parts.filter((p) =>
+        mlMatches(p.title + " " + p.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-accent">${p.badge}</span></h3>
+          ${p.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No summary sections matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "algorithms") {
+      const items = ml.algorithms.filter((a) => mlMatches(a.title + " " + a.steps.join(" ")));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-live">Essay Ready</span></h3>
+          <ol>${a.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+        </div>
+      `).join("") : `<div class="card">No algorithms matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "formulas") {
+      const items = ml.formulas.filter((f) => mlMatches(f.name + " " + f.expr + " " + f.note));
+      mlTabContent.innerHTML = `
+        <div class="formula-grid">
+          ${items.map((f) => `
+            <div class="formula-card">
+              <div class="formula-name">${f.name}</div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="formula-note">${f.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (mlTab === "problems") {
+      const items = ml.problems.filter((p) => mlMatches(p.title + " " + p.body));
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-live">${p.tag}</span></h3>
+          ${p.body}
+        </div>
+      `).join("") : `<div class="card">No problems matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "mcqs") {
+      const filtered = mlMcqs.filter((item) =>
+        (mlPartFilter === "All" || item.part === mlPartFilter) &&
+        mlMatches(item.q + " " + item.opts.join(" ") + " " + item.exp)
+      );
+      const answeredCount = Object.keys(mlAnswers).length;
+      const correctCount = Object.entries(mlAnswers).filter(([k, v]) => {
+        const [part, num] = k.split("::");
+        const found = mlMcqs.find((x) => x.part === part && String(x.num) === num);
+        return found && found.ans === v;
+      }).length;
+
+      mlTabContent.innerHTML = `
+        <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${mlMcqs.length} official MCQs)</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="toggleMlStudy">${mlStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
+            <button class="btn btn-ghost btn-sm" id="toggleMlShuffle">${mlShuffleOpts ? "Unshuffle Options" : "Shuffle Options"}</button>
+            <button class="btn btn-ghost btn-sm" id="resetMlQuiz">Reset Score</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          ${[
+            ["All", "All (140)"],
+            ["Part I", "Part I (80)"],
+            ["Part II", "Part II (40)"],
+            ["Part III", "Part III (20)"]
+          ].map(([k, lbl]) => `<button class="tab-btn ${mlPartFilter === k ? "active" : ""}" data-ml-part="${k}">${lbl}</button>`).join("")}
+        </div>
+        ${filtered.map((item) => {
+          const key = `${item.part}::${item.num}`;
+          const picked = mlAnswers[key];
+          const isDone = mlStudyMode || picked !== undefined;
+          const order = getOptOrder(key);
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q"><span class="pill pill-accent" style="margin-right:0.4rem;">${item.part} · Q${item.num}</span> ${item.q}</div>
+              <div class="quiz-opts">
+                ${order.map((origIdx, dispIdx) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (origIdx === item.ans) cls += " correct";
+                    else if (origIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-ml-key="${key}" data-ml-opt="${origIdx}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + dispIdx)}. ${item.opts[origIdx]}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">💡 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      document.getElementById("toggleMlStudy").addEventListener("click", () => { mlStudyMode = !mlStudyMode; renderMLTab(); });
+      document.getElementById("toggleMlShuffle").addEventListener("click", () => { mlShuffleOpts = !mlShuffleOpts; mlOptionOrders = {}; renderMLTab(); });
+      document.getElementById("resetMlQuiz").addEventListener("click", () => { mlAnswers = {}; renderMLTab(); });
+      mlTabContent.querySelectorAll("[data-ml-part]").forEach((b) =>
+        b.addEventListener("click", () => { mlPartFilter = b.dataset.mlPart; renderMLTab(); })
+      );
+      mlTabContent.querySelectorAll("[data-ml-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mlAnswers[btn.dataset.mlKey] = Number(btn.dataset.mlOpt);
+          renderMLTab();
+        });
+      });
+    }
+  }
+
+  mlTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      mlTab = b.dataset.tab;
+      mlTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderMLTab();
+    });
+  });
+  if (mlSearch) {
+    mlSearch.addEventListener("input", (e) => {
+      mlQuery = e.target.value.trim();
+      renderMLTab();
+    });
+  }
+  renderMLTab();
     });
   });
   dvSearch.addEventListener("input", (e) => {
     searchQuery = e.target.value.trim();
     renderDVTab();
+
+  // ==================== MACHINE LEARNING TABS ====================
+  let mlTab = "alerts";
+  let mlQuery = "";
+  let mlPartFilter = "All";
+  let mlStudyMode = false;
+  let mlShuffleOpts = false;
+  let mlAnswers = {};
+  let mlOptionOrders = {};
+
+  const mlTabContent = document.getElementById("mlTabContent");
+  const mlTabs = document.querySelectorAll("#mlTabs .tab-btn");
+  const mlSearch = document.getElementById("mlSearch");
+
+  function mlMatches(text) {
+    if (!mlQuery) return true;
+    return text.toLowerCase().includes(mlQuery.toLowerCase());
+  }
+
+  function getOptOrder(key) {
+    if (!mlShuffleOpts) return [0, 1, 2, 3];
+    if (!mlOptionOrders[key]) {
+      const arr = [0, 1, 2, 3];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      mlOptionOrders[key] = arr;
+    }
+    return mlOptionOrders[key];
+  }
+
+  function renderMLTab() {
+    if (!ml || !mlTabContent) return;
+
+    if (mlTab === "alerts") {
+      const items = ml.alerts.filter((a) => mlMatches(a.title + " " + a.body));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-urgent">${a.badge}</span></h3>
+          ${a.body}
+        </div>
+      `).join("") : `<div class="card">No alerts matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "parts") {
+      const items = ml.parts.filter((p) =>
+        mlMatches(p.title + " " + p.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-accent">${p.badge}</span></h3>
+          ${p.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No summary sections matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "algorithms") {
+      const items = ml.algorithms.filter((a) => mlMatches(a.title + " " + a.steps.join(" ")));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-live">Essay Ready</span></h3>
+          <ol>${a.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+        </div>
+      `).join("") : `<div class="card">No algorithms matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "formulas") {
+      const items = ml.formulas.filter((f) => mlMatches(f.name + " " + f.expr + " " + f.note));
+      mlTabContent.innerHTML = `
+        <div class="formula-grid">
+          ${items.map((f) => `
+            <div class="formula-card">
+              <div class="formula-name">${f.name}</div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="formula-note">${f.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (mlTab === "problems") {
+      const items = ml.problems.filter((p) => mlMatches(p.title + " " + p.body));
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-live">${p.tag}</span></h3>
+          ${p.body}
+        </div>
+      `).join("") : `<div class="card">No problems matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "mcqs") {
+      const filtered = mlMcqs.filter((item) =>
+        (mlPartFilter === "All" || item.part === mlPartFilter) &&
+        mlMatches(item.q + " " + item.opts.join(" ") + " " + item.exp)
+      );
+      const answeredCount = Object.keys(mlAnswers).length;
+      const correctCount = Object.entries(mlAnswers).filter(([k, v]) => {
+        const [part, num] = k.split("::");
+        const found = mlMcqs.find((x) => x.part === part && String(x.num) === num);
+        return found && found.ans === v;
+      }).length;
+
+      mlTabContent.innerHTML = `
+        <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${mlMcqs.length} official MCQs)</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="toggleMlStudy">${mlStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
+            <button class="btn btn-ghost btn-sm" id="toggleMlShuffle">${mlShuffleOpts ? "Unshuffle Options" : "Shuffle Options"}</button>
+            <button class="btn btn-ghost btn-sm" id="resetMlQuiz">Reset Score</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          ${[
+            ["All", "All (140)"],
+            ["Part I", "Part I (80)"],
+            ["Part II", "Part II (40)"],
+            ["Part III", "Part III (20)"]
+          ].map(([k, lbl]) => `<button class="tab-btn ${mlPartFilter === k ? "active" : ""}" data-ml-part="${k}">${lbl}</button>`).join("")}
+        </div>
+        ${filtered.map((item) => {
+          const key = `${item.part}::${item.num}`;
+          const picked = mlAnswers[key];
+          const isDone = mlStudyMode || picked !== undefined;
+          const order = getOptOrder(key);
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q"><span class="pill pill-accent" style="margin-right:0.4rem;">${item.part} · Q${item.num}</span> ${item.q}</div>
+              <div class="quiz-opts">
+                ${order.map((origIdx, dispIdx) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (origIdx === item.ans) cls += " correct";
+                    else if (origIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-ml-key="${key}" data-ml-opt="${origIdx}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + dispIdx)}. ${item.opts[origIdx]}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">💡 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      document.getElementById("toggleMlStudy").addEventListener("click", () => { mlStudyMode = !mlStudyMode; renderMLTab(); });
+      document.getElementById("toggleMlShuffle").addEventListener("click", () => { mlShuffleOpts = !mlShuffleOpts; mlOptionOrders = {}; renderMLTab(); });
+      document.getElementById("resetMlQuiz").addEventListener("click", () => { mlAnswers = {}; renderMLTab(); });
+      mlTabContent.querySelectorAll("[data-ml-part]").forEach((b) =>
+        b.addEventListener("click", () => { mlPartFilter = b.dataset.mlPart; renderMLTab(); })
+      );
+      mlTabContent.querySelectorAll("[data-ml-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mlAnswers[btn.dataset.mlKey] = Number(btn.dataset.mlOpt);
+          renderMLTab();
+        });
+      });
+    }
+  }
+
+  mlTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      mlTab = b.dataset.tab;
+      mlTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderMLTab();
+    });
+  });
+  if (mlSearch) {
+    mlSearch.addEventListener("input", (e) => {
+      mlQuery = e.target.value.trim();
+      renderMLTab();
+    });
+  }
+  renderMLTab();
   });
 
   renderDVTab();
+
+  // ==================== MACHINE LEARNING TABS ====================
+  let mlTab = "alerts";
+  let mlQuery = "";
+  let mlPartFilter = "All";
+  let mlStudyMode = false;
+  let mlShuffleOpts = false;
+  let mlAnswers = {};
+  let mlOptionOrders = {};
+
+  const mlTabContent = document.getElementById("mlTabContent");
+  const mlTabs = document.querySelectorAll("#mlTabs .tab-btn");
+  const mlSearch = document.getElementById("mlSearch");
+
+  function mlMatches(text) {
+    if (!mlQuery) return true;
+    return text.toLowerCase().includes(mlQuery.toLowerCase());
+  }
+
+  function getOptOrder(key) {
+    if (!mlShuffleOpts) return [0, 1, 2, 3];
+    if (!mlOptionOrders[key]) {
+      const arr = [0, 1, 2, 3];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      mlOptionOrders[key] = arr;
+    }
+    return mlOptionOrders[key];
+  }
+
+  function renderMLTab() {
+    if (!ml || !mlTabContent) return;
+
+    if (mlTab === "alerts") {
+      const items = ml.alerts.filter((a) => mlMatches(a.title + " " + a.body));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-urgent">${a.badge}</span></h3>
+          ${a.body}
+        </div>
+      `).join("") : `<div class="card">No alerts matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "parts") {
+      const items = ml.parts.filter((p) =>
+        mlMatches(p.title + " " + p.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-accent">${p.badge}</span></h3>
+          ${p.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No summary sections matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "algorithms") {
+      const items = ml.algorithms.filter((a) => mlMatches(a.title + " " + a.steps.join(" ")));
+      mlTabContent.innerHTML = items.length ? items.map((a) => `
+        <div class="card">
+          <h3>${a.title} <span class="pill pill-live">Essay Ready</span></h3>
+          <ol>${a.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+        </div>
+      `).join("") : `<div class="card">No algorithms matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "formulas") {
+      const items = ml.formulas.filter((f) => mlMatches(f.name + " " + f.expr + " " + f.note));
+      mlTabContent.innerHTML = `
+        <div class="formula-grid">
+          ${items.map((f) => `
+            <div class="formula-card">
+              <div class="formula-name">${f.name}</div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="formula-note">${f.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (mlTab === "problems") {
+      const items = ml.problems.filter((p) => mlMatches(p.title + " " + p.body));
+      mlTabContent.innerHTML = items.length ? items.map((p) => `
+        <div class="card">
+          <h3>${p.title} <span class="pill pill-live">${p.tag}</span></h3>
+          ${p.body}
+        </div>
+      `).join("") : `<div class="card">No problems matched "<strong>${mlQuery}</strong>".</div>`;
+    }
+
+    else if (mlTab === "mcqs") {
+      const filtered = mlMcqs.filter((item) =>
+        (mlPartFilter === "All" || item.part === mlPartFilter) &&
+        mlMatches(item.q + " " + item.opts.join(" ") + " " + item.exp)
+      );
+      const answeredCount = Object.keys(mlAnswers).length;
+      const correctCount = Object.entries(mlAnswers).filter(([k, v]) => {
+        const [part, num] = k.split("::");
+        const found = mlMcqs.find((x) => x.part === part && String(x.num) === num);
+        return found && found.ans === v;
+      }).length;
+
+      mlTabContent.innerHTML = `
+        <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${mlMcqs.length} official MCQs)</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="toggleMlStudy">${mlStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
+            <button class="btn btn-ghost btn-sm" id="toggleMlShuffle">${mlShuffleOpts ? "Unshuffle Options" : "Shuffle Options"}</button>
+            <button class="btn btn-ghost btn-sm" id="resetMlQuiz">Reset Score</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          ${[
+            ["All", "All (140)"],
+            ["Part I", "Part I (80)"],
+            ["Part II", "Part II (40)"],
+            ["Part III", "Part III (20)"]
+          ].map(([k, lbl]) => `<button class="tab-btn ${mlPartFilter === k ? "active" : ""}" data-ml-part="${k}">${lbl}</button>`).join("")}
+        </div>
+        ${filtered.map((item) => {
+          const key = `${item.part}::${item.num}`;
+          const picked = mlAnswers[key];
+          const isDone = mlStudyMode || picked !== undefined;
+          const order = getOptOrder(key);
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q"><span class="pill pill-accent" style="margin-right:0.4rem;">${item.part} · Q${item.num}</span> ${item.q}</div>
+              <div class="quiz-opts">
+                ${order.map((origIdx, dispIdx) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (origIdx === item.ans) cls += " correct";
+                    else if (origIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-ml-key="${key}" data-ml-opt="${origIdx}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + dispIdx)}. ${item.opts[origIdx]}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">💡 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      document.getElementById("toggleMlStudy").addEventListener("click", () => { mlStudyMode = !mlStudyMode; renderMLTab(); });
+      document.getElementById("toggleMlShuffle").addEventListener("click", () => { mlShuffleOpts = !mlShuffleOpts; mlOptionOrders = {}; renderMLTab(); });
+      document.getElementById("resetMlQuiz").addEventListener("click", () => { mlAnswers = {}; renderMLTab(); });
+      mlTabContent.querySelectorAll("[data-ml-part]").forEach((b) =>
+        b.addEventListener("click", () => { mlPartFilter = b.dataset.mlPart; renderMLTab(); })
+      );
+      mlTabContent.querySelectorAll("[data-ml-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mlAnswers[btn.dataset.mlKey] = Number(btn.dataset.mlOpt);
+          renderMLTab();
+        });
+      });
+    }
+  }
+
+  mlTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      mlTab = b.dataset.tab;
+      mlTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderMLTab();
+    });
+  });
+  if (mlSearch) {
+    mlSearch.addEventListener("input", (e) => {
+      mlQuery = e.target.value.trim();
+      renderMLTab();
+    });
+  }
+  renderMLTab();
 })();

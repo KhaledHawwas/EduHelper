@@ -6,8 +6,8 @@ window.EDU_DATA = {
       date: "2026-12-30",
       dateLabel: "Wed, 30/12/2026",
       time: "1:00 – 3:00 PM",
-      ready: false,
-      note: "50 marks: 25 MCQ (write letter only) + 25 Essay/Problems (no code). Calculators allowed; NO pencil. Covers 3 textbook parts + final lecture formula + 3 official MCQ banks."
+      ready: true,
+      note: "50 marks: 25 MCQ (write letter only) + 25 Essay/Problems (no code). Calculators allowed; NO pencil. Covers 3 textbook parts + CNN size formula & example + 140 official MCQs."
     },
     {
       id: "dv",
