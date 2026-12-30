@@ -402,18 +402,18 @@
     else if (currentTab === "resources") {
       dvTabContent.innerHTML = `
         <div class="card">
-          <h3>Past Final Exam Recall (2026) <span class="pill pill-urgent">Must Practice</span></h3>
+          <h3>2026 Midterm &amp; Past Final Exam Question 3 Sheets <span class="pill pill-urgent">Must Practice</span></h3>
+          <h4>2026 Midterm (3 Essay Questions)</h4>
+          <ol>
+            <li><strong>Asymmetric Binary / Jaccard Dissimilarity:</strong> <code>Anna, Ben, Clara</code> table (Smoking, Allergy, Symptom-A/B/C) → compute Jaccard dissimilarity for each pair &amp; summarize in a dissimilarity matrix (see <em>Solved Problems</em> tab).</li>
+            <li><strong>Describe Graphic Displays of Basic Statistical Descriptions.</strong></li>
+            <li><strong>How to measure Distance on Numeric Data &amp; Write Special Cases of Minkowski Distance</strong> (<code>L₁, L₂, L∞</code>).</li>
+          </ol>
+          <h4>Past Final Exam — Question 3 Samples (15 Marks)</h4>
           <ul>
-            <li><strong>Q1 (MCQ):</strong> 10 conceptual multiple-choice questions.</li>
-            <li><strong>Q2 (Written — 5 parts):</strong>
-              <ol>
-                <li><strong>Jaccard Dissimilarity + Dissimilarity Matrix:</strong> Table of 3 students × subjects (<code>y</code>/<code>n</code>) → compute Jaccard dissimilarity for each pair and construct the dissimilarity matrix.</li>
-                <li><strong>4-Country Table + Transpose + Box Plots:</strong> Construct a 4-country dataset (from book), compute its transpose, draw box plots, and explain Box Plot.</li>
-                <li><strong>Data Dispersion &amp; Measuring Central Tendency.</strong></li>
-                <li><strong>Data Visual Analytic Pipeline.</strong></li>
-                <li><strong>Special Cases of Minkowski Distance</strong> (<code>L₁</code>, <code>L₂</code>, <code>L∞</code>).</li>
-              </ol>
-            </li>
+            <li><strong>Sample A:</strong> (1) Describe Graphic Displays of Basic Statistical Descriptions · (2) Python Pandas/Matplotlib code on <code>df_canada</code> to plot multiple countries as <strong>Bar &amp; Histogram</strong> · (3) Explain <strong>Data Visual Analytic Pipeline</strong> with figure · (4) List Basic Statistical Descriptions &amp; Measuring Central Tendency.</li>
+            <li><strong>Sample B:</strong> (1) List Graphic Displays with short description · (2) Define <strong>Similarity, Dissimilarity, and Proximity</strong> · (3) Python Pandas/Matplotlib code on <code>df_canada</code> to plot multiple countries as <strong>Line &amp; Histogram</strong>.</li>
+            <li><strong>Recall (2026):</strong> 10–20 conceptual MCQs + Jaccard dissimilarity matrix + 4-country transpose &amp; box plots + dispersion/central tendency + Analytic Pipeline + Minkowski special cases.</li>
           </ul>
         </div>
         <div class="link-list">

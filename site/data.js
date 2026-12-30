@@ -365,6 +365,54 @@ window.EDU_DATA = {
         `
       },
       {
+        title: "🔥 High-Yield Exam Code: 4-Panel Subplots & Multi-Country Plots (df_canada)",
+        body: `
+          <div class="callout callout-warn"><strong>Last Lecture Exam Hint:</strong> If code appears on the final, expect a <strong>4-panel subplot figure</strong> (<code>plt.figure()</code> + <code>add_subplot(2, 2, i)</code>) where each quadrant draws a different chart type — or plotting multiple countries from <code>df_canada</code> (Line / Bar / Histogram). You don't need verbatim syntax; showing clear understanding counts!</div>
+<pre><code>import matplotlib.pyplot as plt
+import numpy as np
+
+# Pattern A: 4-Panel Subplotting (2x2 figure with 4 different chart types)
+fig = plt.figure(figsize=(12, 8))
+
+ax1 = fig.add_subplot(2, 2, 1)  # Top-Left: Line Plot
+df_ci.plot(kind='line', ax=ax1)
+ax1.set_title('Line Plot')
+
+ax2 = fig.add_subplot(2, 2, 2)  # Top-Right: Bar Plot
+df_ci.plot(kind='bar', ax=ax2)
+ax2.set_title('Bar Plot')
+
+ax3 = fig.add_subplot(2, 2, 3)  # Bottom-Left: Histogram
+df_ci.plot(kind='hist', ax=ax3)
+ax3.set_title('Histogram')
+
+ax4 = fig.add_subplot(2, 2, 4)  # Bottom-Right: Pie or Box Plot
+df_ci.plot(kind='box', ax=ax4)
+ax4.set_title('Box Plot')
+
+plt.tight_layout()
+plt.show()
+
+# Pattern B: Past Final Exam Q3 — Multi-Country Immigration (df_canada)
+years = list(map(str, range(1980, 2014)))
+df_multi = df_canada.loc[['Afghanistan', 'Albania'], years].transpose()
+
+# Line plot for multiple countries on same graph
+df_multi.plot(kind='line', figsize=(10, 5))
+plt.title('Immigration from Afghanistan and Albania (1980-2013)')
+plt.xlabel('Years'); plt.ylabel('Number of Immigrants')
+plt.show()
+
+# Bar plot / Histogram for multiple countries on same graph
+df_multi.plot(kind='bar', figsize=(10, 5))
+plt.show()
+
+count, bin_edges = np.histogram(df_multi, 15)
+df_multi.plot(kind='hist', xticks=bin_edges, alpha=0.6, figsize=(10, 5))
+plt.show()</code></pre>
+        `
+      },
+      {
         title: "Matplotlib & Pandas Plotting (Slides 36–99)",
         body: `
           <p class="muted">Core plotting patterns from the official Python slides (Immigration to Canada dataset &amp; Matplotlib):</p>
@@ -467,6 +515,25 @@ world_map</code></pre>
     ],
 
     problems: [
+      {
+        title: "2026 Midterm Problem — Asymmetric Binary / Jaccard Dissimilarity (Anna, Ben, Clara)",
+        tag: "2026 Midterm ★",
+        body: `
+          <p><strong>Given (all 5 attributes asymmetric binary; <code>Y, P = 1</code>, <code>N = 0</code>):</strong><br/>
+          <code>Anna = (1, 0, 1, 1, 0)</code> · <code>Ben = (0, 1, 0, 1, 1)</code> · <code>Clara = (1, 1, 1, 0, 0)</code></p>
+          <ol>
+            <li><strong>Formula:</strong> <code>d(i, j) = (r + s) / (q + r + s)</code> (ignore <code>t</code> where both are 0).</li>
+            <li><strong>Pairwise Calculations:</strong>
+              <ul>
+                <li><strong>Anna – Ben:</strong> <code>q=1</code> (Sym-B), <code>r=2</code>, <code>s=2</code> → <code>d = (2+2)/(1+2+2) = 4/5 = 0.80</code></li>
+                <li><strong>Anna – Clara:</strong> <code>q=2</code> (Smoking, Sym-A), <code>r=1</code>, <code>s=1</code> → <code>d = (1+1)/(2+1+1) = 2/4 = 0.50</code></li>
+                <li><strong>Ben – Clara:</strong> <code>q=1</code> (Allergy), <code>r=2</code>, <code>s=2</code> → <code>d = (2+2)/(1+2+2) = 4/5 = 0.80</code></li>
+              </ul>
+            </li>
+            <li><strong>Dissimilarity Matrix:</strong> diagonal = <code>0</code>; <code>d(Anna, Clara) = 0.50</code> (most similar); <code>d(Anna, Ben) = d(Ben, Clara) = 0.80</code>.</li>
+          </ol>
+        `
+      },
       {
         title: "Board Task 1 — Central Tendency, Five-Number Summary, IQR, Variance & SD",
         tag: "Official Task",
