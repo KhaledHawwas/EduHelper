@@ -516,22 +516,52 @@ world_map</code></pre>
 
     problems: [
       {
-        title: "2026 Midterm Problem — Asymmetric Binary / Jaccard Dissimilarity (Anna, Ben, Clara)",
-        tag: "2026 Midterm ★",
+        title: "📋 Full Exam Answer Board — 2026 Midterm (Question 3 · 15 Marks)",
+        tag: "Full Model Board ★",
         body: `
-          <p><strong>Given (all 5 attributes asymmetric binary; <code>Y, P = 1</code>, <code>N = 0</code>):</strong><br/>
-          <code>Anna = (1, 0, 1, 1, 0)</code> · <code>Ben = (0, 1, 0, 1, 1)</code> · <code>Clara = (1, 1, 1, 0, 0)</code></p>
+          <h4>1. Asymmetric Binary / Jaccard Dissimilarity (Anna, Ben, Clara)</h4>
+          <p><strong>Encoding (<code>Y, P = 1</code>, <code>N = 0</code>):</strong></p>
+          <div class="table-card"><table class="data-table">
+            <thead><tr><th>Name</th><th>Smoking</th><th>Allergy</th><th>Symptom-A</th><th>Symptom-B</th><th>Symptom-C</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Anna</strong></td><td>Y (1)</td><td>N (0)</td><td>P (1)</td><td>P (1)</td><td>N (0)</td></tr>
+              <tr><td><strong>Ben</strong></td><td>N (0)</td><td>Y (1)</td><td>N (0)</td><td>P (1)</td><td>P (1)</td></tr>
+              <tr><td><strong>Clara</strong></td><td>Y (1)</td><td>Y (1)</td><td>P (1)</td><td>N (0)</td><td>N (0)</td></tr>
+            </tbody>
+          </table></div>
+          <p style="margin-top:0.65rem;"><strong>A. Formula:</strong> <code>d(i, j) = (r + s) / (q + r + s)</code> <em>(ignore <code>t</code> where both = 0)</em></p>
+          <ul>
+            <li><strong>Anna – Ben:</strong> <code>q = 1</code> (Sym-B), <code>r = 2</code>, <code>s = 2</code> → <code>d = (2 + 2) / (1 + 2 + 2) = 4 / 5 = <strong>0.80</strong></code></li>
+            <li><strong>Anna – Clara:</strong> <code>q = 2</code> (Smoking, Sym-A), <code>r = 1</code>, <code>s = 1</code>, <code>t = 1</code> → <code>d = (1 + 1) / (2 + 1 + 1) = 2 / 4 = <strong>0.50</strong></code></li>
+            <li><strong>Ben – Clara:</strong> <code>q = 1</code> (Allergy), <code>r = 2</code>, <code>s = 2</code> → <code>d = (2 + 2) / (1 + 2 + 2) = 4 / 5 = <strong>0.80</strong></code></li>
+          </ul>
+          <p><strong>B. Pairwise Dissimilarity Matrix:</strong> <em>(Anna &amp; Clara are most similar with <code>d = 0.50</code>)</em></p>
+          <div class="table-card"><table class="data-table">
+            <thead><tr><th></th><th>Anna</th><th>Ben</th><th>Clara</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Anna</strong></td><td>0</td><td></td><td></td></tr>
+              <tr><td><strong>Ben</strong></td><td>0.80</td><td>0</td><td></td></tr>
+              <tr><td><strong>Clara</strong></td><td>0.50</td><td>0.80</td><td>0</td></tr>
+            </tbody>
+          </table></div>
+
+          <h4>2. Describe Graphic Displays of Basic Statistical Descriptions (Slides pp. 67–74)</h4>
           <ol>
-            <li><strong>Formula:</strong> <code>d(i, j) = (r + s) / (q + r + s)</code> (ignore <code>t</code> where both are 0).</li>
-            <li><strong>Pairwise Calculations:</strong>
-              <ul>
-                <li><strong>Anna – Ben:</strong> <code>q=1</code> (Sym-B), <code>r=2</code>, <code>s=2</code> → <code>d = (2+2)/(1+2+2) = 4/5 = 0.80</code></li>
-                <li><strong>Anna – Clara:</strong> <code>q=2</code> (Smoking, Sym-A), <code>r=1</code>, <code>s=1</code> → <code>d = (1+1)/(2+1+1) = 2/4 = 0.50</code></li>
-                <li><strong>Ben – Clara:</strong> <code>q=1</code> (Allergy), <code>r=2</code>, <code>s=2</code> → <code>d = (2+2)/(1+2+2) = 4/5 = 0.80</code></li>
-              </ul>
-            </li>
-            <li><strong>Dissimilarity Matrix:</strong> diagonal = <code>0</code>; <code>d(Anna, Clara) = 0.50</code> (most similar); <code>d(Anna, Ben) = d(Ben, Clara) = 0.80</code>.</li>
+            <li><strong>Boxplot:</strong> Graphic display of the five-number summary (<code>min, Q₁, median, Q₃, max</code>); box ends at <code>Q₁</code> and <code>Q₃</code> (height = <code>IQR</code>), median line inside, whiskers to min/max, outliers beyond <code>1.5 × IQR</code> plotted individually.</li>
+            <li><strong>Histogram:</strong> Graphical display of tabulated frequencies of binned quantitative data; x-axis = values, y-axis = frequencies, <strong>bar area</strong> denotes value.</li>
+            <li><strong>Quantile Plot:</strong> Displays all sorted data values <code>xᵢ</code> paired with <code>fᵢ</code> (~<code>100·fᵢ%</code> of data ≤ <code>xᵢ</code>).</li>
+            <li><strong>Quantile-Quantile (Q-Q) Plot:</strong> Graphs quantiles of one univariate distribution against the corresponding quantiles of another to check for a shift.</li>
+            <li><strong>Scatter Plot:</strong> Each pair of values is plotted as coordinates <code>(x, y)</code> to inspect bivariate correlation, clusters, and outliers.</li>
           </ol>
+
+          <h4>3. Distance on Numeric Data &amp; Special Cases of Minkowski Distance (Slides pp. 99–100)</h4>
+          <div class="formula-expr">Minkowski (Lₚ):  d(i, j) = ( |xᵢ₁ − xⱼ₁|ᵖ + |xᵢ₂ − xⱼ₂|ᵖ + … + |xᵢₗ − xⱼₗ|ᵖ )^(1/p)</div>
+          <p><strong>Metric Properties:</strong> (1) <strong>Positivity:</strong> <code>d(i,j) &gt; 0</code> if <code>i ≠ j</code>, <code>d(i,i) = 0</code> · (2) <strong>Symmetry:</strong> <code>d(i,j) = d(j,i)</code> · (3) <strong>Triangle Inequality:</strong> <code>d(i,j) ≤ d(i,k) + d(k,j)</code>.</p>
+          <ul>
+            <li><strong>p = 1 (L₁) — Manhattan (City Block):</strong> <code>d(i, j) = |xᵢ₁ − xⱼ₁| + |xᵢ₂ − xⱼ₂| + … + |xᵢₗ − xⱼₗ|</code> <em>(e.g., Hamming distance)</em></li>
+            <li><strong>p = 2 (L₂) — Euclidean:</strong> <code>d(i, j) = √( (xᵢ₁ − xⱼ₁)² + (xᵢ₂ − xⱼ₂)² + … + (xᵢₗ − xⱼₗ)² )</code></li>
+            <li><strong>p → ∞ (L∞ / Lmax) — Supremum:</strong> <code>d(i, j) = max_f |xᵢf − xⱼf|</code> <em>(maximum difference across any attribute)</em></li>
+          </ul>
         `
       },
       {
