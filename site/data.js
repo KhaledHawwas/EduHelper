@@ -519,6 +519,7 @@ world_map</code></pre>
         title: "📋 Full Exam Answer Board — 2026 Midterm (Question 3 · 15 Marks)",
         tag: "Full Model Board ★",
         body: `
+          <p><a class="btn btn-primary btn-sm" href="board.html">🎨 Open Excalidraw-Style Visual Whiteboard (with Drawn Diagrams) ↗</a></p>
           <h4>1. Asymmetric Binary / Jaccard Dissimilarity (Anna, Ben, Clara)</h4>
           <p><strong>Encoding (<code>Y, P = 1</code>, <code>N = 0</code>):</strong></p>
           <div class="table-card"><table class="data-table">

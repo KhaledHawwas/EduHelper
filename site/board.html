@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Whiteboard — Data Visualization Midterm Q3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas-bg: #fcfcfa;
+      --grid-dot: #d6d3cb;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --card-bg: #ffffff;
+      --stroke: #1e293b;
+      --blue: #2563eb;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --purple: #7c3aed;
+      --hl-yellow: rgba(250, 204, 21, 0.34);
+      --hl-green: rgba(16, 185, 129, 0.2);
+      --hl-blue: rgba(37, 99, 235, 0.14);
+      --hl-rose: rgba(225, 29, 72, 0.14);
+    }
+    [data-board="dark"] {
+      --canvas-bg: #121212;
+      --grid-dot: #2b2b2b;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --card-bg: #1c1c1e;
+      --stroke: #cbd5e1;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #a78bfa;
+      --hl-yellow: rgba(250, 204, 21, 0.2);
+      --hl-green: rgba(16, 185, 129, 0.2);
+      --hl-blue: rgba(96, 165, 250, 0.18);
+      --hl-rose: rgba(251, 113, 133, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: "Caveat", cursive;
+      min-height: 100vh;
+    }
+
+    /* Excalidraw-style floating toolbar */
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding: 8px 14px;
+      background: var(--card-bg);
+      border: 2px solid var(--stroke);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: "Inter", sans-serif;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; }
+    .toolbar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tbtn {
+      background: var(--canvas-bg);
+      color: var(--ink);
+      border: 1.8px solid var(--stroke);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tbtn:hover { background: var(--hl-blue); }
+
+    /* Board Canvas */
+    .board {
+      max-width: 1220px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    .board-title {
+      text-align: center;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      margin: 4px 0 0;
+      line-height: 1.1;
+    }
+    .board-sub {
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* Sketchy Excalidraw frame */
+    .sketch-box {
+      background: var(--card-bg);
+      border: 2.5px solid var(--stroke);
+      border-radius: 18px 22px 16px 24px / 22px 16px 24px 18px;
+      box-shadow: 6px 6px 0 var(--stroke);
+      padding: 20px 24px;
+      position: relative;
+    }
+    .section-tag {
+      display: inline-block;
+      font-family: "Inter", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border: 2px solid var(--stroke);
+      border-radius: 999px;
+      margin-bottom: 8px;
+      background: var(--hl-yellow);
+    }
+    .q-heading {
+      font-size: 1.95rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      line-height: 1.15;
+    }
+
+    .hl { background: var(--hl-yellow); padding: 0 5px; border-radius: 5px; }
+    .hl-g { background: var(--hl-green); padding: 0 6px; border-radius: 5px; font-weight: 700; }
+    .hl-b { background: var(--hl-blue); padding: 0 6px; border-radius: 5px; }
+    .hl-r { background: var(--hl-rose); padding: 0 6px; border-radius: 5px; }
+
+    /* Q1 Grid */
+    .q1-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .hand-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.35rem;
+    }
+    .hand-table th, .hand-table td {
+      border: 2px solid var(--stroke);
+      padding: 6px 10px;
+      text-align: center;
+    }
+    .hand-table th { background: var(--hl-blue); font-size: 1.25rem; }
+    .b1 { color: var(--green); font-weight: 700; }
+    .b0 { color: var(--ink-muted); }
+
+    .formula-pill {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border: 2px dashed var(--blue);
+      border-radius: 12px;
+      background: var(--hl-blue);
+      margin: 8px 0 12px;
+    }
+    .calc-step {
+      border-left: 4px solid var(--blue);
+      padding: 6px 12px;
+      margin: 10px 0;
+      background: var(--canvas-bg);
+      border-radius: 0 10px 10px 0;
+      font-size: 1.4rem;
+      line-height: 1.35;
+    }
+    .calc-step.best { border-left-color: var(--green); background: var(--hl-green); }
+
+    /* Q2 Plots Grid */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .plot-card {
+      background: var(--canvas-bg);
+      border: 2px solid var(--stroke);
+      border-radius: 14px 18px 12px 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .plot-card h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--blue);
+      text-align: center;
+    }
+    .plot-card p {
+      margin: 0;
+      font-size: 1.28rem;
+      line-height: 1.25;
+    }
+    .plot-svg {
+      width: 100%;
+      height: 120px;
+      display: block;
+    }
+
+    /* Q3 Minkowski */
+    .q3-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .case-card {
+      border: 2px solid var(--stroke);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: var(--canvas-bg);
+      font-size: 1.38rem;
+    }
+    .case-card code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .props-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 14px;
+      font-size: 1.32rem;
+    }
+    .prop-chip {
+      border: 1.8px solid var(--stroke);
+      border-radius: 10px;
+      padding: 4px 10px;
+      background: var(--hl-yellow);
+    }
+
+    @media (max-width: 860px) {
+      .q1-grid, .q3-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      .sketch-box { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">🎨 Data Visualization — Midterm Q3 Visual Board</div>
+    <div class="toolbar-btns">
+      <a class="tbtn" href="index.html">← Back to Hub</a>
+      <button class="tbtn" id="zoomOut">− Zoom</button>
+      <button class="tbtn" id="zoomReset">100%</button>
+      <button class="tbtn" id="zoomIn">+ Zoom</button>
+      <button class="tbtn" id="themeBtn">🌙 Dark Board</button>
+      <button class="tbtn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <div>
+      <h1 class="board-title">Data Visualization — Midterm Question 3 Board</h1>
+      <p class="board-sub">Excalidraw-style visual cheat sheet · Official Slides (pp. 67–74, 99–103)</p>
+    </div>
+
+    <!-- ==================== Q1: JACCARD ==================== -->
+    <section class="sketch-box">
+      <span class="section-tag">Question 1 · Asymmetric Binary / Jaccard Dissimilarity (Slides pp. 102–103)</span>
+      <h2 class="q-heading">1) Anna, Ben &amp; Clara — Binary Encoding → Pairwise Jaccard → Dissimilarity Matrix</h2>
+
+      <div class="q1-grid">
+        <div>
+          <p style="font-size:1.38rem;margin:0 0 8px;"><strong>Step 1:</strong> Map <span class="hl-g">Y, P = 1</span> and <span class="hl">N = 0</span> (all 5 attributes are asymmetric)</p>
+          <table class="hand-table">
+            <thead>
+              <tr><th>Name</th><th>Smoking</th><th>Allergy</th><th>Sym-A</th><th>Sym-B</th><th>Sym-C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Anna</strong></td><td class="b1">1 (Y)</td><td class="b0">0 (N)</td><td class="b1">1 (P)</td><td class="b1">1 (P)</td><td class="b0">0 (N)</td></tr>
+              <tr><td><strong>Ben</strong></td><td class="b0">0 (N)</td><td class="b1">1 (Y)</td><td class="b0">0 (N)</td><td class="b1">1 (P)</td><td class="b1">1 (P)</td></tr>
+              <tr><td><strong>Clara</strong></td><td class="b1">1 (Y)</td><td class="b1">1 (Y)</td><td class="b1">1 (P)</td><td class="b0">0 (N)</td><td class="b0">0 (N)</td></tr>
+            </tbody>
+          </table>
+
+          <div class="formula-pill">d(i, j) = (r + s) / (q + r + s)   [ignore t where both = 0]</div>
+          <div style="font-size:1.25rem;color:var(--ink-muted);">
+            <strong>q</strong> = both 1 · <strong>r</strong> = (1, 0) · <strong>s</strong> = (0, 1) · <strong>t</strong> = both 0 (ignored)
+          </div>
+
+          <div class="calc-step">
+            <strong>Anna ↔ Ben:</strong> q = 1 (Sym-B), r = 2, s = 2 → <code>(2 + 2) / (1 + 2 + 2) = 4/5 =</code> <span class="hl-r"><strong>0.80</strong></span>
+          </div>
+          <div class="calc-step best">
+            <strong>Anna ↔ Clara:</strong> q = 2 (Smok, Sym-A), r = 1, s = 1, t = 1 → <code>(1 + 1) / (2 + 1 + 1) = 2/4 =</code> <span class="hl-g"><strong>0.50 ★ Most Similar</strong></span>
+          </div>
+          <div class="calc-step">
+            <strong>Ben ↔ Clara:</strong> q = 1 (Allergy), r = 2, s = 2 → <code>(2 + 2) / (1 + 2 + 2) = 4/5 =</code> <span class="hl-r"><strong>0.80</strong></span>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:1.38rem;margin:0 0 8px;"><strong>Part B:</strong> Pairwise Dissimilarity Matrix (symmetric, zero diagonal)</p>
+          <table class="hand-table" style="margin-bottom:16px;">
+            <thead>
+              <tr><th></th><th>Anna</th><th>Ben</th><th>Clara</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Anna</strong></td><td>0</td><td style="color:var(--ink-muted);">—</td><td style="color:var(--ink-muted);">—</td></tr>
+              <tr><td><strong>Ben</strong></td><td><strong>0.80</strong></td><td>0</td><td style="color:var(--ink-muted);">—</td></tr>
+              <tr><td><strong>Clara</strong></td><td style="background:var(--hl-green);"><strong>0.50 ★</strong></td><td><strong>0.80</strong></td><td>0</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Visual Triangle Graph -->
+          <svg viewBox="0 0 360 185" style="width:100%;max-width:360px;display:block;margin:0 auto;">
+            <line x1="180" y1="36" x2="72" y2="148" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <line x1="180" y1="36" x2="288" y2="148" stroke="var(--green)" stroke-width="3.5"/>
+            <line x1="72" y1="148" x2="288" y2="148" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="102" y="88" fill="var(--rose)" font-size="20" font-weight="700">0.80</text>
+            <text x="230" y="88" fill="var(--green)" font-size="21" font-weight="700">0.50 ★</text>
+            <text x="166" y="170" fill="var(--rose)" font-size="20" font-weight="700">0.80</text>
+            <circle cx="180" cy="36" r="24" fill="var(--card-bg)" stroke="var(--stroke)" stroke-width="2.5"/>
+            <text x="180" y="42" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700">Anna</text>
+            <circle cx="72" cy="148" r="24" fill="var(--card-bg)" stroke="var(--stroke)" stroke-width="2.5"/>
+            <text x="72" y="154" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700">Ben</text>
+            <circle cx="288" cy="148" r="24" fill="var(--card-bg)" stroke="var(--stroke)" stroke-width="2.5"/>
+            <text x="288" y="154" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700">Clara</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Q2: 5 GRAPHIC DISPLAYS ==================== -->
+    <section class="sketch-box">
+      <span class="section-tag">Question 2 · Graphic Displays of Basic Statistical Descriptions (Slides pp. 67–74)</span>
+      <h2 class="q-heading">2) The 5 Graphic Displays — Drawn &amp; Explained</h2>
+
+      <div class="plots-grid">
+        <!-- 1. Boxplot -->
+        <div class="plot-card">
+          <h3>1. Boxplot</h3>
+          <svg class="plot-svg" viewBox="0 0 200 120">
+            <line x1="22" y1="60" x2="55" y2="60" stroke="var(--stroke)" stroke-width="2.5"/>
+            <line x1="22" y1="44" x2="22" y2="76" stroke="var(--stroke)" stroke-width="2.5"/>
+            <rect x="55" y="34" width="75" height="52" fill="var(--hl-blue)" stroke="var(--blue)" stroke-width="2.5" rx="4"/>
+            <line x1="90" y1="34" x2="90" y2="86" stroke="var(--rose)" stroke-width="3"/>
+            <line x1="130" y1="60" x2="162" y2="60" stroke="var(--stroke)" stroke-width="2.5"/>
+            <line x1="162" y1="44" x2="162" y2="76" stroke="var(--stroke)" stroke-width="2.5"/>
+            <circle cx="184" cy="60" r="5" fill="var(--rose)"/>
+            <text x="14" y="102" font-size="15" fill="var(--ink)">Min</text>
+            <text x="48" y="102" font-size="15" fill="var(--blue)">Q1</text>
+            <text x="80" y="25" font-size="15" fill="var(--rose)">Med</text>
+            <text x="122" y="102" font-size="15" fill="var(--blue)">Q3</text>
+            <text x="152" y="102" font-size="15" fill="var(--ink)">Max</text>
+            <text x="171" y="46" font-size="13" fill="var(--rose)">Out</text>
+          </svg>
+          <p>Shows the <span class="hl">5-number summary</span> (min, Q1, median, Q3, max). Box height = <strong>IQR</strong>. Outliers (&gt;1.5×IQR) plotted individually.</p>
+        </div>
+
+        <!-- 2. Histogram -->
+        <div class="plot-card">
+          <h3>2. Histogram</h3>
+          <svg class="plot-svg" viewBox="0 0 200 120">
+            <line x1="20" y1="100" x2="188" y2="100" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="20" y1="15" x2="20" y2="100" stroke="var(--stroke)" stroke-width="2.2"/>
+            <rect x="28" y="72" width="28" height="28" fill="var(--hl-blue)" stroke="var(--blue)" stroke-width="2"/>
+            <rect x="56" y="44" width="28" height="56" fill="var(--hl-blue)" stroke="var(--blue)" stroke-width="2"/>
+            <rect x="84" y="22" width="28" height="78" fill="var(--hl-green)" stroke="var(--green)" stroke-width="2"/>
+            <rect x="112" y="48" width="28" height="52" fill="var(--hl-blue)" stroke="var(--blue)" stroke-width="2"/>
+            <rect x="140" y="78" width="28" height="22" fill="var(--hl-blue)" stroke="var(--blue)" stroke-width="2"/>
+            <text x="86" y="116" font-size="14" fill="var(--ink-muted)">Values (bins)</text>
+            <text x="4" y="24" font-size="14" fill="var(--ink-muted)">Freq</text>
+          </svg>
+          <p>Distribution of <strong>binned quantitative</strong> data. Bars touch (no reorder); <span class="hl">bar area = value</span>.</p>
+        </div>
+
+        <!-- 3. Quantile Plot -->
+        <div class="plot-card">
+          <h3>3. Quantile Plot</h3>
+          <svg class="plot-svg" viewBox="0 0 200 120">
+            <line x1="24" y1="98" x2="186" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="24" y1="14" x2="24" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <path d="M 32 88 Q 75 74, 105 56 T 176 22" fill="none" stroke="var(--purple)" stroke-width="2.5"/>
+            <circle cx="42" cy="84" r="3.5" fill="var(--purple)"/>
+            <circle cx="68" cy="74" r="3.5" fill="var(--purple)"/>
+            <circle cx="100" cy="58" r="3.5" fill="var(--purple)"/>
+            <circle cx="136" cy="40" r="3.5" fill="var(--purple)"/>
+            <circle cx="170" cy="24" r="3.5" fill="var(--purple)"/>
+            <text x="80" y="114" font-size="14" fill="var(--ink-muted)">f-value (0 → 1)</text>
+            <text x="4" y="24" font-size="14" fill="var(--ink-muted)">xᵢ</text>
+          </svg>
+          <p>Displays <strong>all sorted data</strong> xᵢ paired with fᵢ (~<code>100·fᵢ%</code> of data ≤ xᵢ). Shows overall shape + unusual values.</p>
+        </div>
+
+        <!-- 4. Q-Q Plot -->
+        <div class="plot-card">
+          <h3>4. Q-Q Plot</h3>
+          <svg class="plot-svg" viewBox="0 0 200 120">
+            <line x1="24" y1="98" x2="186" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="24" y1="14" x2="24" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="28" y1="94" x2="174" y2="20" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="48" cy="74" r="4" fill="var(--amber)"/>
+            <circle cx="78" cy="58" r="4" fill="var(--amber)"/>
+            <circle cx="110" cy="40" r="4" fill="var(--amber)"/>
+            <circle cx="144" cy="24" r="4" fill="var(--amber)"/>
+            <text x="148" y="36" font-size="14" fill="var(--ink-muted)">y=x</text>
+            <text x="64" y="114" font-size="14" fill="var(--ink-muted)">Dist 1 quantiles</text>
+          </svg>
+          <p>Quantiles of <strong>Dist 1 vs. Dist 2</strong>. Dots off the <code>y = x</code> line reveal a <span class="hl">shift</span> between distributions.</p>
+        </div>
+
+        <!-- 5. Scatter Plot -->
+        <div class="plot-card">
+          <h3>5. Scatter Plot</h3>
+          <svg class="plot-svg" viewBox="0 0 200 120">
+            <line x1="24" y1="98" x2="186" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="24" y1="14" x2="24" y2="98" stroke="var(--stroke)" stroke-width="2.2"/>
+            <circle cx="48" cy="84" r="4" fill="var(--green)"/>
+            <circle cx="62" cy="76" r="4" fill="var(--green)"/>
+            <circle cx="78" cy="68" r="4" fill="var(--green)"/>
+            <circle cx="100" cy="56" r="4" fill="var(--green)"/>
+            <circle cx="122" cy="44" r="4" fill="var(--green)"/>
+            <circle cx="146" cy="34" r="4" fill="var(--green)"/>
+            <circle cx="164" cy="24" r="4" fill="var(--green)"/>
+            <circle cx="60" cy="28" r="4.5" fill="var(--rose)"/>
+            <text x="68" y="32" font-size="13" fill="var(--rose)">outlier</text>
+            <text x="90" y="114" font-size="14" fill="var(--ink-muted)">X vs Y</text>
+          </svg>
+          <p>Each pair <code>(x, y)</code> is a point. First look at <strong>bivariate data</strong> for correlation, clusters, and outliers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Q3: MINKOWSKI DISTANCE ==================== -->
+    <section class="sketch-box">
+      <span class="section-tag">Question 3 · Distance on Numeric Data &amp; Special Cases of Minkowski (Slides pp. 99–100)</span>
+      <h2 class="q-heading">3) Minkowski Distance (Lₚ Norm) &amp; Its 3 Special Cases</h2>
+
+      <div class="q3-grid">
+        <div>
+          <div class="formula-pill">d(i, j) = ( |xᵢ₁ − xⱼ₁|ᵖ + |xᵢ₂ − xⱼ₂|ᵖ + … + |xᵢₗ − xⱼₗ|ᵖ )^(1/p)</div>
+          <div class="props-row">
+            <span class="prop-chip"><strong>1. Positivity:</strong> d(i,j) &gt; 0 (i≠j), d(i,i) = 0</span>
+            <span class="prop-chip"><strong>2. Symmetry:</strong> d(i,j) = d(j,i)</span>
+            <span class="prop-chip"><strong>3. Triangle Ineq:</strong> d(i,j) ≤ d(i,k) + d(k,j)</span>
+          </div>
+
+          <div class="case-card" style="border-left:5px solid var(--amber);">
+            <strong>p = 1 (L₁) — Manhattan (City Block):</strong><br/>
+            <code>d(i, j) = |xᵢ₁ − xⱼ₁| + |xᵢ₂ − xⱼ₂| + … + |xᵢₗ − xⱼₗ|</code><br/>
+            <span style="color:var(--ink-muted);">Grid/street path · e.g., Hamming distance for binary vectors</span>
+          </div>
+
+          <div class="case-card" style="border-left:5px solid var(--blue);">
+            <strong>p = 2 (L₂) — Euclidean Distance:</strong><br/>
+            <code>d(i, j) = √( (xᵢ₁ − xⱼ₁)² + (xᵢ₂ − xⱼ₂)² + … + (xᵢₗ − xⱼₗ)² )</code><br/>
+            <span style="color:var(--ink-muted);">Straight-line (Pythagorean) distance between two points</span>
+          </div>
+
+          <div class="case-card" style="border-left:5px solid var(--purple);">
+            <strong>p → ∞ (L∞ / Lmax) — Supremum Distance:</strong><br/>
+            <code>d(i, j) = max_f |xᵢf − xⱼf|</code><br/>
+            <span style="color:var(--ink-muted);">Largest single-attribute difference between the two vectors</span>
+          </div>
+        </div>
+
+        <!-- Visual Geometry Sketch -->
+        <div style="background:var(--canvas-bg);border:2px dashed var(--stroke);border-radius:16px;padding:16px;text-align:center;">
+          <div style="font-size:1.45rem;font-weight:700;margin-bottom:6px;">Visualizing L₁ vs L₂ vs L∞</div>
+          <svg viewBox="0 0 340 240" style="width:100%;max-width:340px;display:block;margin:0 auto;">
+            <!-- Axes -->
+            <line x1="36" y1="205" x2="315" y2="205" stroke="var(--stroke)" stroke-width="2.2"/>
+            <line x1="36" y1="20" x2="36" y2="205" stroke="var(--stroke)" stroke-width="2.2"/>
+            <!-- Manhattan L1 path (amber) -->
+            <polyline points="75,175 275,175 275,55" fill="none" stroke="var(--amber)" stroke-width="3.5" stroke-dasharray="8 5"/>
+            <!-- Supremum L_inf highlight (purple brace on longest side Δx) -->
+            <line x1="75" y1="188" x2="275" y2="188" stroke="var(--purple)" stroke-width="3.5"/>
+            <!-- Euclidean L2 straight line (blue) -->
+            <line x1="75" y1="175" x2="275" y2="55" stroke="var(--blue)" stroke-width="3.8"/>
+            <!-- Points -->
+            <circle cx="75" cy="175" r="7" fill="var(--rose)"/>
+            <circle cx="275" cy="55" r="7" fill="var(--green)"/>
+            <!-- Labels -->
+            <text x="52" y="164" font-size="18" font-weight="700" fill="var(--rose)">i (xᵢ₁, xᵢ₂)</text>
+            <text x="230" y="42" font-size="18" font-weight="700" fill="var(--green)">j (xⱼ₁, xⱼ₂)</text>
+            <text x="128" y="102" font-size="20" font-weight="700" fill="var(--blue)" transform="rotate(-31 155 110)">L₂ Euclidean</text>
+            <text x="282" y="122" font-size="18" font-weight="700" fill="var(--amber)">|Δy|</text>
+            <text x="135" y="170" font-size="18" font-weight="700" fill="var(--amber)">L₁ = |Δx| + |Δy|</text>
+            <text x="122" y="203" font-size="18" font-weight="700" fill="var(--purple)">L∞ = max(|Δx|, |Δy|)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let zoom = 1;
+    const board = document.getElementById("board");
+    const zoomReset = document.getElementById("zoomReset");
+    function applyZoom() {
+      board.style.transform = `scale(${zoom})`;
+      zoomReset.textContent = `${Math.round(zoom * 100)}%`;
+    }
+    document.getElementById("zoomIn").onclick = () => { zoom = Math.min(1.4, +(zoom + 0.1).toFixed(1)); applyZoom(); };
+    document.getElementById("zoomOut").onclick = () => { zoom = Math.max(0.7, +(zoom - 0.1).toFixed(1)); applyZoom(); };
+    zoomReset.onclick = () => { zoom = 1; applyZoom(); };
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      const dark = document.documentElement.getAttribute("data-board") === "dark";
+      document.documentElement.setAttribute("data-board", dark ? "light" : "dark");
+      themeBtn.textContent = dark ? "🌙 Dark Board" : "☀️ Light Board";
+    };
+  </script>
+</body>
+</html>
