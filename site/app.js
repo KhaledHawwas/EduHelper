@@ -3,7 +3,75 @@
   const ml = window.ML_DATA;
   const mlMcqs = window.ML_MCQS || [];
   const gis = window.GIS_DATA;
+  const gisAr = window.GIS_AR || null;
   const gisSources = window.GIS_SOURCES || [];
+  const i18n = window.EDU_I18N || {};
+
+  // Language toggle (EN / AR)
+  let lang = localStorage.getItem("eduhelper_lang") || "en";
+  const langBtn = document.getElementById("langToggle");
+  function t(key) {
+    return (i18n[lang] && i18n[lang][key]) || (i18n.en && i18n.en[key]) || key;
+  }
+  function applyLangChrome() {
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    if (langBtn) langBtn.textContent = lang === "ar" ? "🌐 English" : "🌐 عربي";
+    const sub = document.querySelector(".brand-sub");
+    if (sub) sub.textContent = t("brandSub");
+    const navHub = document.querySelector('.nav-btn[data-view="hub"]');
+    const navMl = document.querySelector('.nav-btn[data-view="ml"]');
+    const navDv = document.querySelector('.nav-btn[data-view="dv"]');
+    const navGis = document.querySelector('.nav-btn[data-view="gis"]');
+    if (navHub) navHub.textContent = t("navHub");
+    if (navMl) navMl.innerHTML = `${t("navMl")} <span class="pill pill-live">${t("ready")}</span>`;
+    if (navDv) navDv.innerHTML = `${t("navDv")} <span class="pill pill-live">${t("ready")}</span>`;
+    if (navGis) navGis.innerHTML = `${t("navGis")} <span class="pill pill-live">${t("ready")}</span>`;
+
+    const hubHeaders = document.querySelectorAll("#view-hub .section-header");
+    if (hubHeaders[0]) {
+      hubHeaders[0].querySelector("h2").textContent = t("schedTitle");
+      hubHeaders[0].querySelector(".muted").textContent = t("schedSub");
+    }
+    if (hubHeaders[1]) {
+      hubHeaders[1].querySelector("h2").textContent = t("coursesTitle");
+      hubHeaders[1].querySelector(".muted").textContent = t("coursesSub");
+    }
+    const ths = document.querySelectorAll("#scheduleTable thead th");
+    if (ths.length === 5) {
+      ths[0].textContent = t("thDate");
+      ths[1].textContent = t("thCountdown");
+      ths[2].textContent = t("thCourse");
+      ths[3].textContent = t("thStatus");
+      ths[4].textContent = t("thAction");
+    }
+    const gisH1 = document.querySelector("#view-gis h1");
+    if (gisH1) gisH1.textContent = t("gisTitle");
+    const gTabs = (i18n[lang] && i18n[lang].gisTabs) || {};
+    document.querySelectorAll("#gisTabs .tab-btn").forEach((b) => {
+      if (gTabs[b.dataset.tab]) b.textContent = gTabs[b.dataset.tab];
+    });
+    const mTabs = (i18n[lang] && i18n[lang].mlTabs) || {};
+    document.querySelectorAll("#mlTabs .tab-btn").forEach((b) => {
+      if (mTabs[b.dataset.tab]) b.textContent = mTabs[b.dataset.tab];
+    });
+    const dTabs = (i18n[lang] && i18n[lang].dvTabs) || {};
+    document.querySelectorAll("#dvTabs .tab-btn").forEach((b) => {
+      if (dTabs[b.dataset.tab]) b.textContent = dTabs[b.dataset.tab];
+    });
+    const gs = document.getElementById("gisSearch");
+    if (gs) gs.placeholder = t("gisSearch");
+  }
+  if (langBtn) {
+    langBtn.addEventListener("click", () => {
+      lang = lang === "en" ? "ar" : "en";
+      localStorage.setItem("eduhelper_lang", lang);
+      applyLangChrome();
+      renderSchedule();
+      renderCourseGrid();
+      renderGISTab();
+    });
+  }
 
   // Theme toggle
   const root = document.documentElement;
@@ -69,18 +137,21 @@
   renderSchedule();
 
   // Course Directory Grid
-  document.getElementById("courseGrid").innerHTML = courses.map((c) => `
-    <article class="course-card">
-      <div class="course-card-head">
-        <h3>${c.name}</h3>
-        ${c.ready ? '<span class="pill pill-live">Ready</span>' : '<span class="pill pill-soon">Coming Soon</span>'}
-      </div>
-      <div class="course-meta">${c.dateLabel} · ${c.time}</div>
-      <div class="course-note">${c.note}</div>
-      ${c.ready ? `<div style="margin-top:auto;padding-top:0.35rem;"><button class="btn btn-primary btn-sm" data-open-course="${c.id}">Open Guide →</button></div>` : ''}
-    </article>
-  `).join("");
-  document.querySelectorAll("#courseGrid [data-open-course]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.openCourse)));
+  function renderCourseGrid() {
+    document.getElementById("courseGrid").innerHTML = courses.map((c) => `
+      <article class="course-card">
+        <div class="course-card-head">
+          <h3>${c.name}</h3>
+          ${c.ready ? `<span class="pill pill-live">${t("ready")}</span>` : `<span class="pill pill-soon">${t("soon")}</span>`}
+        </div>
+        <div class="course-meta">${c.dateLabel} · ${c.time}</div>
+        <div class="course-note">${c.note}</div>
+        ${c.ready ? `<div style="margin-top:auto;padding-top:0.35rem;"><button class="btn btn-primary btn-sm" data-open-course="${c.id}">${t("openGuideBtn")}</button></div>` : ''}
+      </article>
+    `).join("");
+    document.querySelectorAll("#courseGrid [data-open-course]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.openCourse)));
+  }
+  renderCourseGrid();
 
   // ==================== DATA VISUALIZATION TABS ====================
   let currentTab = "lectures";
@@ -1159,7 +1230,8 @@
     if (!gis || !gisTabContent) return;
 
     if (gisTab === "chapters") {
-      const items = gis.chapters.filter((ch) =>
+      const srcChapters = (lang === "ar" && gisAr && gisAr.chapters) ? gisAr.chapters : gis.chapters;
+      const items = srcChapters.filter((ch) =>
         gisMatches(ch.title + " " + ch.sections.map((s) => s.heading + " " + s.html).join(" "))
       );
       gisTabContent.innerHTML = items.length ? items.map((ch) => `
@@ -1171,7 +1243,8 @@
     }
 
     else if (gisTab === "recordings") {
-      const items = (gis.recordings || []).filter((r) => gisMatches(r.title + " " + r.body));
+      const srcRecs = (lang === "ar" && gisAr && gisAr.recordings) ? gisAr.recordings : (gis.recordings || []);
+      const items = srcRecs.filter((r) => gisMatches(r.title + " " + r.body));
       gisTabContent.innerHTML = items.length ? items.map((r) => `
         <div class="card">
           <h3><span class="card-title-text">${r.title}</span><span class="pill pill-urgent">${r.badge}</span></h3>
@@ -1355,5 +1428,6 @@
       renderGISTab();
     });
   }
+  applyLangChrome();
   renderGISTab();
 })();

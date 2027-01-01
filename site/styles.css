@@ -665,6 +665,15 @@ pre code { background: transparent; padding: 0; }
   margin-bottom: 0.85rem;
 }
 
+[dir="rtl"] .data-table th,
+[dir="rtl"] .data-table td { text-align: right; }
+[dir="rtl"] .card ul,
+[dir="rtl"] .card ol { padding-left: 0; padding-right: 1.35rem; }
+[dir="rtl"] .callout { border-left: none; border-right: 3px solid var(--accent); }
+[dir="rtl"] .callout-warn { border-right-color: var(--warn); }
+[dir="rtl"] .callout-ok { border-right-color: var(--ok); }
+[dir="rtl"] .quiz-opt { text-align: right; }
+
 .footer {
   border-top: 1px solid var(--border);
   padding: 1.5rem 0;
