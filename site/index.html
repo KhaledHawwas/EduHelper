@@ -23,6 +23,7 @@
         <button class="nav-btn active" data-view="hub">Overview &amp; Schedule</button>
         <button class="nav-btn" data-view="ml">Machine Learning <span class="pill pill-live">Ready</span></button>
         <button class="nav-btn" data-view="dv">Data Visualization <span class="pill pill-live">Ready</span></button>
+        <button class="nav-btn" data-view="gis">GIS <span class="pill pill-live">Ready</span></button>
         <button class="theme-btn" id="themeToggle" title="Toggle theme">☀️</button>
       </nav>
     </div>
@@ -60,7 +61,7 @@
       <div class="section-header" style="margin-top: 2.5rem;">
         <div>
           <h2>Courses Directory</h2>
-          <p class="muted">Machine Learning &amp; Data Visualization are ready to study; other courses include exam notes ready to expand.</p>
+          <p class="muted">Machine Learning, Data Visualization &amp; GIS are ready to study; other courses include exam notes ready to expand.</p>
         </div>
       </div>
       <div class="course-grid" id="courseGrid"></div>
@@ -107,6 +108,48 @@
       </div>
 
       <div id="mlTabContent"></div>
+    </section>
+
+    <!-- ==================== GIS VIEW ==================== -->
+    <section id="view-gis" class="view">
+      <div class="course-hero">
+        <div class="course-hero-top">
+          <div>
+            <div class="eyebrow">Thu Jan 14, 2027 · 1:00 – 3:00 PM · 100% Source-Based</div>
+            <h1>GIS (Geographical Information Systems) — Complete Study Guide</h1>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-card scope-ok">
+            <div class="scope-title">✅ Official Sources Covered</div>
+            <p><strong>GIS-1</strong> to <strong>GIS-5</strong> + <strong>Generalization in GIS</strong> + <strong>GIS-Book</strong> (including post-midterm <strong>Ch. 5 Map Production</strong>, <strong>Ch. 6 Spatial Referencing</strong>, &amp; <strong>Ch. 7 GIS Software</strong>).</p>
+          </div>
+          <div class="scope-card scope-ok">
+            <div class="scope-title">📝 Exam Style &amp; Writing Rules</div>
+            <p><strong>Concise, specific answers</strong> only (no long essays). Written questions are typically <strong>Comparison (مقارنة)</strong> or <strong>List (اذكر)</strong> + conceptual MCQs.</p>
+          </div>
+          <div class="scope-card scope-warn">
+            <div class="scope-title">⚠️ Key Exam Traps</div>
+            <p>GIS Definition → use the <strong>"In General"</strong> definition (not Phillips 2002). GIS Advantages → stick strictly to the <strong>4 official advantages</strong>. Father of GIS = <strong>Roger Tomlinson</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dv-toolbar">
+        <div class="tabs" id="gisTabs">
+          <button class="tab-btn active" data-tab="chapters">📘 Chapters 1–7</button>
+          <button class="tab-btn" data-tab="diagrams">🎨 Visual Diagrams</button>
+          <button class="tab-btn" data-tab="comparisons">⚖️ Comparisons</button>
+          <button class="tab-btn" data-tab="lists">📋 Exact Lists &amp; Memory Tricks</button>
+          <button class="tab-btn" data-tab="mcqs">🎯 24 Source MCQs</button>
+        </div>
+        <div class="search-wrap">
+          <input type="search" id="gisSearch" placeholder="Search GIS concepts, lists, MCQs..." />
+        </div>
+      </div>
+
+      <div id="gisTabContent"></div>
     </section>
 
     <!-- ==================== DATA VISUALIZATION VIEW ==================== -->
@@ -166,6 +209,7 @@
   <script src="data.js"></script>
   <script src="ml_data.js"></script>
   <script src="ml_mcqs.js"></script>
+  <script src="gis_data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

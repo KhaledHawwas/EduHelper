@@ -2,6 +2,7 @@
   const { courses, dv } = window.EDU_DATA;
   const ml = window.ML_DATA;
   const mlMcqs = window.ML_MCQS || [];
+  const gis = window.GIS_DATA;
 
   // Theme toggle
   const root = document.documentElement;
@@ -20,7 +21,8 @@
   const views = {
     hub: document.getElementById("view-hub"),
     ml: document.getElementById("view-ml"),
-    dv: document.getElementById("view-dv")
+    dv: document.getElementById("view-dv"),
+    gis: document.getElementById("view-gis")
   };
   const navBtns = document.querySelectorAll(".nav-btn[data-view]");
   function switchView(name) {
@@ -963,4 +965,125 @@
     });
   }
   renderMLTab();
+
+  // ==================== GIS TABS ====================
+  let gisTab = "chapters";
+  let gisQuery = "";
+  let gisStudyMode = false;
+  let gisAnswers = {};
+
+  const gisTabContent = document.getElementById("gisTabContent");
+  const gisTabs = document.querySelectorAll("#gisTabs .tab-btn");
+  const gisSearch = document.getElementById("gisSearch");
+
+  function gisMatches(text) {
+    if (!gisQuery) return true;
+    return text.toLowerCase().includes(gisQuery.toLowerCase());
+  }
+
+  function renderGISTab() {
+    if (!gis || !gisTabContent) return;
+
+    if (gisTab === "chapters") {
+      const items = gis.chapters.filter((ch) =>
+        gisMatches(ch.title + " " + ch.sections.map((s) => s.heading + " " + s.html).join(" "))
+      );
+      gisTabContent.innerHTML = items.length ? items.map((ch) => `
+        <div class="card">
+          <h3>${ch.title} <span class="pill pill-accent">${ch.badge}</span></h3>
+          ${ch.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+        </div>
+      `).join("") : `<div class="card">No GIS chapters matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
+    else if (gisTab === "diagrams") {
+      const items = gis.diagrams.filter((d) => gisMatches(d.title + " " + d.caption));
+      gisTabContent.innerHTML = items.length ? items.map((d) => `
+        <div class="card">
+          <h3>${d.title} <span class="pill pill-live">Visual Aid</span></h3>
+          <p class="muted" style="margin-bottom:0.85rem;">${d.caption}</p>
+          ${d.svg}
+        </div>
+      `).join("") : `<div class="card">No diagrams matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
+    else if (gisTab === "comparisons") {
+      const items = gis.comparisons.filter((c) => gisMatches(c.title + " " + c.html));
+      gisTabContent.innerHTML = items.length ? items.map((c) => `
+        <div class="card">
+          <h3>${c.title} <span class="pill pill-warn">Comparison Ready</span></h3>
+          ${c.html}
+        </div>
+      `).join("") : `<div class="card">No comparisons matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
+    else if (gisTab === "lists") {
+      const items = gis.lists.filter((l) => gisMatches(l.title + " " + l.mnemonic + " " + l.items.join(" ")));
+      gisTabContent.innerHTML = items.length ? items.map((l) => `
+        <div class="card">
+          <h3>${l.title} <span class="pill pill-live">🧠 ${l.mnemonic}</span></h3>
+          <ol>${l.items.map((it) => `<li>${it}</li>`).join("")}</ol>
+        </div>
+      `).join("") : `<div class="card">No lists matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
+    else if (gisTab === "mcqs") {
+      const filtered = gis.mcqs.filter((item) => gisMatches(item.q + " " + item.opts.join(" ") + " " + item.exp));
+      const answeredCount = Object.keys(gisAnswers).length;
+      const correctCount = Object.entries(gisAnswers).filter(([i, v]) => gis.mcqs[i] && gis.mcqs[i].ans === v).length;
+      gisTabContent.innerHTML = `
+        <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${gis.mcqs.length} source-verified MCQs)</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="toggleGisStudy">${gisStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
+            <button class="btn btn-ghost btn-sm" id="resetGisQuiz">Reset Score</button>
+          </div>
+        </div>
+        ${filtered.map((item) => {
+          const origIdx = gis.mcqs.indexOf(item);
+          const picked = gisAnswers[origIdx];
+          const isDone = gisStudyMode || picked !== undefined;
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q"><span class="pill pill-accent" style="margin-right:0.4rem;">Q${origIdx + 1}</span> ${item.q}</div>
+              <div class="quiz-opts">
+                ${item.opts.map((opt, j) => {
+                  let cls = "quiz-opt";
+                  if (isDone) {
+                    if (j === item.ans) cls += " correct";
+                    else if (j === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-gis-q="${origIdx}" data-gis-o="${j}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + j)}. ${opt}</button>`;
+                }).join("")}
+              </div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">📖 ${item.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      document.getElementById("toggleGisStudy").addEventListener("click", () => { gisStudyMode = !gisStudyMode; renderGISTab(); });
+      document.getElementById("resetGisQuiz").addEventListener("click", () => { gisAnswers = {}; renderGISTab(); });
+      gisTabContent.querySelectorAll("[data-gis-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          gisAnswers[Number(btn.dataset.gisQ)] = Number(btn.dataset.gisO);
+          renderGISTab();
+        });
+      });
+    }
+  }
+
+  gisTabs.forEach((b) => {
+    b.addEventListener("click", () => {
+      gisTab = b.dataset.tab;
+      gisTabs.forEach((x) => x.classList.toggle("active", x === b));
+      renderGISTab();
+    });
+  });
+  if (gisSearch) {
+    gisSearch.addEventListener("input", (e) => {
+      gisQuery = e.target.value.trim();
+      renderGISTab();
+    });
+  }
+  renderGISTab();
 })();

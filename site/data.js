@@ -33,8 +33,8 @@ window.EDU_DATA = {
       date: "2027-01-14",
       dateLabel: "Thu, 14/01/2027",
       time: "1:00 – 3:00 PM",
-      ready: false,
-      note: "GIS Book + Lectures 1–5, Generalization, Lecture 7 on Drive, summaries, and GIS MCQ bank."
+      ready: true,
+      note: "100% source-based guide covering GIS-1..5, Generalization (10 methods), Book Ch. 6–7 (UTM/GNSS/QGIS), visual diagrams, exact lists, comparisons & 24 MCQs."
     },
     {
       id: "mm",
