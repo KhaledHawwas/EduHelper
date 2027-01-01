@@ -1218,10 +1218,27 @@
     });
   }
 
+  function jumpToGisTranscript(srcId) {
+    if (gisTab !== "raw") gisReturnTab = gisTab;
+    gisTab = "raw";
+    gisRawDocId = srcId;
+    gisRawMode = "transcript";
+    gisQuery = "";
+    if (gisSearch) gisSearch.value = "";
+    gisTabs.forEach((x) => x.classList.toggle("active", x.dataset.tab === "raw"));
+    renderGISTab();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function bindGisCitationLinks() {
     gisTabContent.querySelectorAll(".cite-link[data-cite-src]").forEach((btn) => {
       btn.addEventListener("click", () => {
         jumpToGisRawSource(btn.dataset.citeSrc, Number(btn.dataset.citePage));
+      });
+    });
+    gisTabContent.querySelectorAll("[data-rec-src]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        jumpToGisTranscript(btn.dataset.recSrc);
       });
     });
   }
@@ -1236,7 +1253,13 @@
       );
       gisTabContent.innerHTML = items.length ? items.map((ch) => `
         <div class="card">
-          <h3><span class="card-title-text">${linkifyGisCitations(ch.title)}</span><span class="pill pill-accent">${ch.badge}</span></h3>
+          <h3>
+            <span class="card-title-text">${linkifyGisCitations(ch.title)}</span>
+            <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+              ${ch.recSrc ? `<button type="button" class="cite-link" data-rec-src="${ch.recSrc}">${ch.recLabel || "🎙️ Raw Transcript"} ↗</button>` : ""}
+              <span class="pill pill-accent">${ch.badge}</span>
+            </span>
+          </h3>
           ${ch.sections.map((s) => `<h4>${linkifyGisCitations(s.heading)}</h4>${linkifyGisCitations(s.html)}`).join("")}
         </div>
       `).join("") : `<div class="card">No GIS chapters matched "<strong>${gisQuery}</strong>".</div>`;
@@ -1245,9 +1268,16 @@
     else if (gisTab === "recordings") {
       const srcRecs = (lang === "ar" && gisAr && gisAr.recordings) ? gisAr.recordings : (gis.recordings || []);
       const items = srcRecs.filter((r) => gisMatches(r.title + " " + r.body));
+      const openTxt = lang === "ar" ? "🎙️ افتح الترانسكريبت الكامل (غير ملخص) ↗" : "🎙️ Open Full Unsummarized Transcript ↗";
       gisTabContent.innerHTML = items.length ? items.map((r) => `
         <div class="card">
-          <h3><span class="card-title-text">${r.title}</span><span class="pill pill-urgent">${r.badge}</span></h3>
+          <h3>
+            <span class="card-title-text">${r.title}</span>
+            <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+              ${r.recSrc ? `<button type="button" class="cite-link" data-rec-src="${r.recSrc}">${openTxt}</button>` : ""}
+              <span class="pill pill-urgent">${r.badge}</span>
+            </span>
+          </h3>
           ${linkifyGisCitations(r.body)}
         </div>
       `).join("") : `<div class="card">No lecture recording notes matched "<strong>${gisQuery}</strong>".</div>`;

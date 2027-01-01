@@ -3,6 +3,8 @@ window.GIS_DATA = {
     {
       title: "Chapter 1 — Introduction to GIS (GIS-1 pp. 1–15 · GIS-Book pp. 2–15)",
       badge: "Exact Definitions & 4 Advantages",
+      recSrc: "GIS-1",
+      recLabel: "🎙️ Lec 1 Transcript",
       sections: [
         {
           heading: "Official GIS Definition (Use the 'In General' Definition in Exams!)",
@@ -41,6 +43,8 @@ window.GIS_DATA = {
     {
       title: "Chapter 2 — GIS Data Types & Models (GIS-2 pp. 1–16)",
       badge: "Vector vs. Raster & Topology",
+      recSrc: "GIS-2",
+      recLabel: "🎙️ Lec 2 Transcript",
       sections: [
         {
           heading: "Triplex Data, Spatial Models & Topology",
@@ -106,6 +110,8 @@ window.GIS_DATA = {
     {
       title: "Chapter 4 — GIS Spatial Data Analysis (GIS-4 pp. 1–22)",
       badge: "8 Analysis Types & 10 Ops",
+      recSrc: "GIS-4",
+      recLabel: "🎙️ Lec 5 & 6 Transcripts",
       sections: [
         {
           heading: "Core Questions, 4 Functions & 7-Step Procedure",
@@ -157,6 +163,8 @@ window.GIS_DATA = {
     {
       title: "Book-Only Chapters — Ch. 6 Spatial Referencing & Ch. 7 GIS Software (GIS-Book pp. 61–85)",
       badge: "Post-Midterm Book",
+      recSrc: "GIS-Book",
+      recLabel: "🎙️ Dec 6 Transcript",
       sections: [
         {
           heading: "Ch. 6: Projections, CRS, UTM, Datums & GNSS (pp. 61–75)",
@@ -189,6 +197,7 @@ window.GIS_DATA = {
     {
       title: "🔥 Post-Midterm Lecture (Dec 6 · 79 min) — Spatial Referencing, Projections, UTM & GPS",
       badge: "HIGHEST EXAM VALUE ★",
+      recSrc: "GIS-Book",
       body: `
         <div class="callout callout-warn"><strong>Frequent Exam Question — Country-to-Projection Matching:</strong>
           <ul>
@@ -210,6 +219,7 @@ window.GIS_DATA = {
     {
       title: "Lecture 1 (Sep 27 · 65 min) — Global Reference Criteria, Tools vs. Technology & Foundations",
       badge: "Transcribed & Summarized",
+      recSrc: "GIS-1",
       body: `
         <div class="callout callout-warn"><strong>Past Exam Question Style — Global Location Reference:</strong> Given street address, ZIP code, city name, and Lat/Long — which qualifies as a <strong>Global Reference</strong> and why? Must satisfy <strong>4 criteria: Global, Unchanging/Static, Measurable, Unrepeated</strong> → only <strong>Lat/Long, X-Y-Z, and Mercator</strong> pass! <em>(Place names repeat: Alexandria = 33 worldwide, Paris = 71!)</em></div>
         <ul>
@@ -224,6 +234,7 @@ window.GIS_DATA = {
     {
       title: "Lecture 2 (Oct 4 · 70 min) — Mixed Pixel 2 Rules, What/Where/When & Raster vs. Vector",
       badge: "Transcribed & Summarized",
+      recSrc: "GIS-2",
       body: `
         <div class="callout callout-warn"><strong>"Between-the-Lines" Exam Favorite — Mixed Pixel Conflict (2 Rules):</strong> A raster pixel holds <strong>only 1 value</strong> (cannot be split). When two phenomena overlap in one pixel:<br/>
           <strong>1) Dominant Area / Majority Rule</strong> (most common) · <strong>2) Center-Point Rule</strong> (value at exact pixel center, even if smaller area).
@@ -238,6 +249,7 @@ window.GIS_DATA = {
     {
       title: "Lecture 5 (Oct 25 · 79 min Complete) — Maps vs. Reports, 5 Scope Factors & Analysis Process",
       badge: "Transcribed & Summarized",
+      recSrc: "GIS-4",
       body: `
         <div class="callout callout-warn"><strong>Explicitly Flagged MCQ / T-F — Maps vs. Reports:</strong> <strong>Maps</strong> are best for showing geographic <strong>relationships</strong>; <strong>Reports</strong> are best for summarizing <strong>numeric/tabular data &amp; calculated values</strong>.</div>
         <ul>
@@ -251,6 +263,7 @@ window.GIS_DATA = {
     {
       title: "Lecture 6 (Nov 1 · 76 min) — 8 Analysis Types, WIMP/DTM Abbreviations & Unseen Scenarios",
       badge: "Transcribed & Summarized",
+      recSrc: "GIS-4",
       body: `
         <div class="callout callout-warn"><strong>Abbreviations Warned for MCQs:</strong> Memorize <code>WIMP</code> (Windows, Icons, Menus, Pointers), <code>DTM</code>, <code>DEM</code>, <code>TIN</code>, <code>DTA</code>, <code>IR</code>, <code>DBMS</code>, <code>GUI</code>, <code>DSS</code>.</div>
         <ul>

@@ -112,6 +112,8 @@ window.GIS_AR = {
     {
       title: "الفصل الأول — مقدمة في نظم المعلومات الجغرافية (GIS-1 p. 1–15)",
       badge: "التعريف الرسمي و4 مميزات",
+      recSrc: "GIS-1",
+      recLabel: "🎙️ ترانسكريبت المحاضرة 1",
       sections: [
         {
           heading: "التعريف الرسمي المعتمد في الامتحان (In General)",
@@ -148,6 +150,8 @@ window.GIS_AR = {
     {
       title: "الفصل الثاني — أنواع ونماذج بيانات GIS (GIS-2 p. 1–16)",
       badge: "Vector و Raster و Topology",
+      recSrc: "GIS-2",
+      recLabel: "🎙️ ترانسكريبت المحاضرة 2",
       sections: [
         {
           heading: "خصائص البيانات الثلاثية والنماذج المكانية والـ Topology",
@@ -201,6 +205,8 @@ window.GIS_AR = {
     {
       title: "الفصل الرابع — التحليل المكاني Spatial Data Analysis (GIS-4 p. 1–22)",
       badge: "8 أنواع و10 عمليات",
+      recSrc: "GIS-4",
+      recLabel: "🎙️ ترانسكريبت المحاضرة 5 و6",
       sections: [
         {
           heading: "الأسئلة الأساسية، الفرق بين الخريطة والتقرير، و8 أنواع تحليل",
@@ -235,6 +241,8 @@ window.GIS_AR = {
     {
       title: "فصول الكتاب فقط — الفصل 6 (الإرجاع المكاني) والفصل 7 (برامج GIS) (GIS-Book p. 61–85)",
       badge: "ريكورد 6 ديسمبر ★",
+      recSrc: "GIS-Book",
+      recLabel: "🎙️ ترانسكريبت 6 ديسمبر",
       sections: [
         {
           heading: "الإسقاطات وUTM وGPS + ArcGIS مقابل QGIS",
@@ -259,6 +267,7 @@ window.GIS_AR = {
     {
       title: "🔥 محاضرة ما بعد الميدتيرم (6 ديسمبر · 79 دقيقة) — الإسقاطات وUTM وGPS",
       badge: "أهم محاضرة للفاينل ★",
+      recSrc: "GIS-Book",
       body: `
         <div class="callout callout-warn"><strong>اختصارات محذّر من حفظها للـ MCQ:</strong> <code>GCS</code>، <code>PCS</code>، <code>MSL</code>، <code>WGS 72</code>، <code>WGS 84</code>، <code>UTM</code>، <code>GPS</code>.</div>
         <ul>
@@ -272,6 +281,7 @@ window.GIS_AR = {
     {
       title: "المحاضرة 1 (27 سبتمبر) — معايير المرجع العالمي الـ 4 والتعريفات",
       badge: "ملخص الريكورد",
+      recSrc: "GIS-1",
       body: `
         <ul>
           <li><strong>سؤال امتحان سابق (Global Reference):</strong> عشان المرجع يكون عالمي لازم يحقق <strong>4 شروط: عالمي، ثابت لا يتغير، قابل للقياس، غير متكرر</strong> ← بس <strong>Lat/Long و X-Y-Z و Mercator</strong> هم اللي ينجحوا (أسماء المدن بتتكرر زي الإسكندرية 33 مرة وباريس 71 مرة!).</li>
@@ -283,6 +293,7 @@ window.GIS_AR = {
     {
       title: "المحاضرة 2 (4 أكتوبر) — قاعدة Mixed Pixel و What/Where/When",
       badge: "ملخص الريكورد",
+      recSrc: "GIS-2",
       body: `
         <ul>
           <li><strong>سؤال بين السطور (Mixed Pixel):</strong> البيكسل يشيل قيمة واحدة بس: إما بـ <strong>قاعدة المساحة الغالبة (Dominant Area)</strong> أو <strong>نقطة المركز (Center-Point)</strong>.</li>
@@ -294,6 +305,7 @@ window.GIS_AR = {
     {
       title: "المحاضرة 5 (25 أكتوبر) — الخرائط مقابل التقارير وعوامل الـ Scope",
       badge: "ملخص الريكورد",
+      recSrc: "GIS-4",
       body: `
         <ul>
           <li><strong>MCQ مؤكد (Maps vs Reports):</strong> الخرائط للعلاقات الجغرافية، والتقارير للقيم الرقمية والجدولية.</li>
@@ -305,6 +317,7 @@ window.GIS_AR = {
     {
       title: "المحاضرة 6 (1 نوفمبر) — اختصارات WIMP/DTM والسيناريوهات الخارجية",
       badge: "ملخص الريكورد",
+      recSrc: "GIS-4",
       body: `
         <ul>
           <li><strong>اختصارات MCQ:</strong> <code>WIMP</code> (Windows, Icons, Menus, Pointers)، <code>DTM</code>، <code>DEM</code>، <code>TIN</code>، <code>DTA</code>، <code>IR</code>، <code>DBMS</code>، <code>GUI</code>، <code>DSS</code>.</li>
