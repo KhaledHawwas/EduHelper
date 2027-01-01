@@ -44,17 +44,18 @@ window.GIS_DATA = {
       title: "Chapter 2 — GIS Data Types & Models (GIS-2 pp. 1–16)",
       badge: "Vector vs. Raster & Topology",
       recSrc: "GIS-2",
-      recLabel: "🎙️ Lec 2 Transcript",
+      recLabel: "🎙️ Lec 2 & 3 Transcripts",
       sections: [
         {
-          heading: "Triplex Data, Spatial Models & Topology",
+          heading: "Triplex Data, Spatial Models, Topology & Relational DB (Lec 2 & 3 Traps)",
           html: `
+            <div class="callout callout-warn"><strong>Lec 3 Exam Traps:</strong> (1) <strong>Natural = Raster / Human = Vector</strong> is the <em>most suitable</em> model, <strong>NOT mandatory</strong> (conversion is possible — T/F trap!). (2) <strong>Geometry fails</strong> in GIS (zooming changes area/size); <strong>Topology succeeds</strong> (adjacency &amp; connectivity stay invariant). (3) <strong>Spatial &amp; Attribute tables MUST be stored separately</strong> and linked ONLY via a <strong>Primary Key</strong>. (4) Raster vs. Vector exam comparisons are asked <strong>"من حيث"</strong> (specific criteria only).</div>
             <ul>
-              <li><strong>3 "Triplex" Characteristics of GIS Data (GIS-2 p. 3):</strong> <strong>Description</strong> (attribute) · <strong>Reference</strong> (spatial location) · <strong>Time</strong>.</li>
-              <li><strong>3 Spatial Data Models (GIS-2 p. 4–5):</strong> <strong>Vector</strong> (points, lines, polygons) · <strong>Raster</strong> (grid cells/pixels) · <strong>Image</strong> (differs from raster because it <em>lacks internal formats required for analysis and modeling</em>).</li>
-              <li><strong>Topology (GIS-2 p. 12–13):</strong> Mathematical approach structuring data based on <strong>feature adjacency</strong> and <strong>feature connectivity</strong> — <em>"the way in which geographical elements are linked together."</em> Distinguishes GIS from graphics/automated cartography. In arc/node topology, an <strong>isolated node</strong> represents a <strong>point feature</strong>.</li>
-              <li><strong>Linking Spatial &amp; Attribute Data (GIS-2 p. 10–11, 16):</strong> Stored separately and linked via a <strong>Primary Key</strong>.</li>
-              <li><strong>4 Relational DBMS Advantages (GIS-2 p. 11–12):</strong> Simplicity · Flexibility (ad hoc joins) · Storage efficiency (less redundancy) · Non-procedural nature.</li>
+              <li><strong>3 "Triplex" Characteristics of GIS Data (GIS-2 p. 3):</strong> <strong>Description</strong> (attribute) · <strong>Reference</strong> (spatial location) · <strong>Time</strong> (optional — omitted for slowly changing natural phenomena, essential for dynamic human features).</li>
+              <li><strong>3 Spatial Data Models (GIS-2 p. 4–5):</strong> <strong>Vector</strong> (points, lines <code>Start ≠ End</code>, polygons <code>Start == End</code>) · <strong>Raster</strong> (grid cells/pixels; Mixed Pixel rules: <em>Dominant Area</em> or <em>Center-Point</em>) · <strong>Image</strong> (<em>lacks internal formats for analysis — explicitly excluded as a deep topic in Lec 4</em>).</li>
+              <li><strong>Topology (GIS-2 p. 12–13):</strong> Mathematical approach structuring data based on <strong>feature adjacency</strong> and <strong>feature connectivity</strong> — <em>"the way in which geographical elements are linked together."</em> Distinguishes GIS from graphics/CAD. In arc/node topology (like Graph Theory), an <strong>isolated node</strong> represents a <strong>point feature</strong> and a closed chain of arcs = <strong>polygon</strong>.</li>
+              <li><strong>Best Database Model for GIS (GIS-2 p. 10–12):</strong> Out of 5 DB types (Tabular, Hierarchical, Network, Relational, Object-Oriented), <strong>Relational DBMS</strong> is the best &amp; most widely used. <strong>4 Advantages:</strong> Simplicity · Flexibility (ad hoc joins) · Storage efficiency · Non-procedural nature. <em>(Basic relational DB theory &amp; SQL/PL-SQL criticism are NOT in the exam.)</em></li>
+              <li><strong>4 Measurement Scales &amp; Labels (GIS-2 p. 15–16):</strong> Nominal (e.g., street/house numbers) · Ordinal · Interval · Ratio. Be careful when mixing Text + Numeric attributes on maps.</li>
             </ul>
           `
         }
@@ -63,15 +64,22 @@ window.GIS_DATA = {
     {
       title: "Chapter 3 — GIS Data Capture & Editing (GIS-3 pp. 1–11)",
       badge: "70–80% of Total Cost",
+      recSrc: "GIS-3",
+      recLabel: "🎙️ Lec 4 Transcript",
       sections: [
         {
-          heading: "Cost, 4 Capture Stages, Digitizing/Scanning & Editing",
+          heading: "Cost, 8 Data Sources, Digitizing/Scanning & Editing (Lec 4 Traps)",
           html: `
+            <div class="callout callout-warn"><strong>Lec 4 Exam Traps:</strong>
+              • <strong>Cost Trap:</strong> General software top cost = <strong>Maintenance (60–80%)</strong>, whereas <strong>GIS top cost = Data Capture (70–80%, 5–10× HW/SW effort)</strong>. The <strong>USA</strong> is the only country providing free geographic data (and only to US citizens).<br/>
+              • <strong>Multi-Camera Trap ("الزاوية خادعة"):</strong> Never trust a single camera/satellite — Aerial needs <strong>3–4 cameras</strong>; RS needs <strong>3 satellites</strong> (24 total = 21 active + 3 standby).<br/>
+              • <strong>On-Screen Digitizing Trap:</strong> Vector format; eliminates <strong>Hardware/Transfer errors</strong>, <strong>NOT Human/User errors</strong>!
+            </div>
             <ul>
-              <li><strong>Definition &amp; Cost (GIS-3 p. 1):</strong> Identification, collection, digitization, and error correction to build a GIS database. Costs <strong>5–10× HW/SW cost</strong> and accounts for <strong>70–80% of total GIS setup cost</strong>.</li>
-              <li><strong>4 Data Capture Stages (GIS-3 p. 2–3):</strong> Data Identification → Analogue Data Collection → Analogue Data Preparation → Digitization &amp; Editing.</li>
-              <li><strong>Manual Digitizing Map Mounting (GIS-3 p. 4):</strong> Transforms digitizer table coordinates to real-world map coordinates via <strong>Affine Transformation</strong>.</li>
-              <li><strong>Scanning (GIS-3 p. 7–8):</strong> <em>3 Advantages:</em> Fast for large/dense data; largely automatic (minimal strain); easy integration with satellite RS data. <em>3 Disadvantages:</em> High HW/SW cost; intensive manuscript prep; selective digitizing impossible.</li>
+              <li><strong>Definition &amp; 5-Step Workflow (GIS-3 p. 1–3):</strong> Data Identification → Analog Collection (first, because most reliable; must show <strong>Certified Authority, Creator, Reviewer, Date</strong>) → Analog Preparation → Digitizing &amp; Editing → <code>Data Correct?</code> loop → GIS DB.</li>
+              <li><strong>8 GIS Data Sources — Vector vs. Raster Rule (Lec 4):</strong> <em>"Any digital image = Raster; other data = Vector is easier."</em> <strong>Vector:</strong> Analog Maps, Survey Notes, Tabular Data · <strong>Raster:</strong> Digital RS Images, Aerial Photos · <strong>Depends:</strong> GPS, Direct Import (active GIS), Existing Digital Data (non-GIS e.g. Kaggle).</li>
+              <li><strong>Vector Digitizing (GIS-3 p. 4–5):</strong> Manual Table Digitizer (obsolete commercially, highest error rate; uses <strong>Affine Transformation</strong>) vs. On-Screen Digitizing.</li>
+              <li><strong>Scanning / Raster Digitizing (GIS-3 p. 6–8):</strong> Flatbed (small maps, low res) vs. <strong>Drum/Roll Scanner</strong> (large maps, automatic, high res). <strong>Larger DPI = Higher Resolution, Slower Scan, Larger File.</strong> <em>3 Pros:</em> Fast, automatic, easy RS integration. <em>3 Cons:</em> High HW/SW cost (keep as slide disadvantage!), intensive prep, no selective digitizing.</li>
               <li><strong>7 Vector Editing Problems (GIS-3 p. 9):</strong> Polygon misclosures · Overshoots/undershoots · Polygon labels · Knots/backtracks/wild lines · Slivers &amp; gaps · Map sheet combination · Line generalization.</li>
               <li><strong>5 Raster Editing Problems (GIS-3 p. 10):</strong> Noise removal <em>(digital filtering)</em> · Line thinning <em>(1 pixel wide)</em> · Gap removal <em>(average scan lines)</em> · Stray pixel removal · Re-assigning <em>(resampling)</em>.</li>
             </ul>
@@ -80,12 +88,17 @@ window.GIS_DATA = {
       ]
     },
     {
-      title: "Topic 4 — Generalization in GIS (Generalization in GIS.pdf pp. 1–7)",
-      badge: "10 Operators",
+      title: "Topic 4 — Generalization in GIS (Generalization in GIS.pdf pp. 1–7 · GUARANTEED EXAM Q ★)",
+      badge: "10 Operators ★",
+      recSrc: "GIS-3",
+      recLabel: "🎙️ Lec 4 Generalization",
       sections: [
         {
-          heading: "Definition, Importance & The 10 Generalization Methods",
+          heading: "Guaranteed Exam Question Format & The 10 Generalization Methods",
           html: `
+            <div class="callout callout-warn"><strong>🔥 GUARANTEED EXAM QUESTION (Lec 4):</strong> Professor explicitly stated: <em>"التعميم جزء أساسي في المقرر، ولن يخلو منه امتحان!!"</em><br/>
+            <strong>Exact Format:</strong> You will be given <strong>two images</strong> (Original vs. Generalized) and asked: <strong>Which generalization operation occurred, and define/comment on it?</strong><br/>
+            <strong>Scope Rule:</strong> Some books list 13 operations, but <strong>we are ONLY responsible for these 10 operations</strong>. Generalization creates <strong>Virtual</strong> (approximated) data, NOT 100% literal reality — valid as long as it preserves core features.</div>
             <p><strong>Definition (p. 1):</strong> The process of simplifying geographic data to make maps clearer and easier to read at <strong>smaller scales</strong>, while preserving the most important geographic characteristics.</p>
             <div class="table-card"><table class="data-table">
               <thead><tr><th>#</th><th>Method</th><th>Purpose</th><th>Example</th></tr></thead>
@@ -243,6 +256,39 @@ window.GIS_DATA = {
           <li><strong>What / Where / When Exam Question:</strong> <code>What</code> (Value) and <code>Where</code> (Location) are always required; <code>When</code> (Time) is conditional (required for dynamic human phenomena, omitted for slow natural changes like coastal erosion → <strong>2 or 3 questions</strong>).</li>
           <li><strong>Raster vs. Vector Table:</strong> Explicitly flagged as very important for <strong>MCQ &amp; True/False</strong> (Raster = large storage, faster matrix overlay <code>A[i][j]</code>, continuous/natural; Vector = small storage, discrete/human, hardcopy maps). Conversion between Raster &amp; Vector is allowed.</li>
           <li><strong>Verbal Extras:</strong> Sea level = <code>0</code> (negative elevation example: Qattara Depression); <strong>Digitizer</strong> traces paper maps into Vector; <strong>Fractals</strong> (natural shapes have fractional dimensions vs. integer for human-made shapes).</li>
+        </ul>
+      `
+    },
+    {
+      title: "Lecture 3 (Oct 11 · 53 min) — Geometry vs. Topology, 'من حيث' Rule & Relational DB",
+      badge: "Transcribed & Summarized",
+      recSrc: "GIS-2",
+      body: `
+        <div class="callout callout-warn"><strong>Verbal Exam Traps (Lec 3):</strong>
+          • <strong>Raster vs. Vector ("من حيث" Rule):</strong> Professor will NOT ask for all 13 points blindly — he asks to compare <em>"in terms of"</em> specific criteria; answer <strong>only</strong> what's requested.<br/>
+          • <strong>Natural = Raster / Human = Vector:</strong> This is <em>"most suitable"</em>, <strong>NOT mandatory</strong> (classic True/False trap!).<br/>
+          • <strong>Spatial &amp; Attribute Tables MUST Be Separate:</strong> Never put them in one table — store separately and link via <strong>Primary Key</strong>.
+        </div>
+        <ul>
+          <li><strong>Geometry vs. Topology:</strong> <strong>Geometry fails</strong> in GIS (zooming changes size/area), while <strong>Topology succeeds</strong> because adjacency &amp; connectivity stay invariant regardless of scale.</li>
+          <li><strong>Best DB for GIS:</strong> Out of 5 models (Tabular, Hierarchical, Network, Relational, OODB), <strong>Relational</strong> is explicitly best (4 reasons: Simple, Flexible, Storage Efficiency, Non-procedural).</li>
+          <li><strong>Skipped / NOT in Exam:</strong> Basic Relational DB theory (already taken in DB courses) and SQL/Oracle PL-SQL criticism are explicitly <strong>excluded</strong>.</li>
+        </ul>
+      `
+    },
+    {
+      title: "🔥 Lecture 4 (Oct 18 · 72 min) — GUARANTEED Generalization Q, 8 Sources & Digitizing Traps",
+      badge: "GUARANTEED EXAM Q ★",
+      recSrc: "GIS-3",
+      body: `
+        <div class="callout callout-warn"><strong>🔥 GUARANTEED EXAM QUESTION — Map Generalization (التعميم):</strong> <em>"التعميم جزء أساسي في المقرر، ولن يخلو منه امتحان!!"</em><br/>
+        <strong>Exact Format:</strong> Two images (Original vs. Generalized) → identify which of the <strong>10 operations</strong> (only 10, NOT 13!) occurred and define/comment on it. Produces <strong>Virtual</strong> (approximated) data, not 100% literal reality.</div>
+        <ul>
+          <li><strong>Cost/Time Trap:</strong> General software top cost = <strong>Maintenance (60–80%)</strong> · <strong>GIS top cost = Data Capture (70–80%, 5–10× effort)</strong>. Only the <strong>USA</strong> provides free geographic data (to US citizens only).</li>
+          <li><strong>8 Sources (Vector vs. Raster Rule):</strong> Digital images = <strong>Raster</strong> (RS, Aerial); Analog maps, Survey notes, Tabular = <strong>Vector</strong>; GPS / Direct GIS Import / Existing Digital Data (e.g. Kaggle) depend on format.</li>
+          <li><strong>4 Analog Map Trust Criteria:</strong> Certified Authority, Creator(s), Reviewer(s), Date.</li>
+          <li><strong>Multi-Camera Trap ("الزاوية خادعة"):</strong> Aerial needs <strong>3–4 cameras</strong>; Satellite RS needs <strong>3 different satellites</strong> (24 total = 21 active + 3 standby).</li>
+          <li><strong>Digitizing &amp; DPI Traps:</strong> <strong>On-Screen Digitizing</strong> (Vector) eliminates <strong>Hardware/Transfer errors</strong>, <strong>NOT Human errors</strong>. <strong>Larger DPI</strong> = Higher Resolution, Slower Scan, Larger File. <strong>Image Model</strong> is excluded from the course.</li>
         </ul>
       `
     },

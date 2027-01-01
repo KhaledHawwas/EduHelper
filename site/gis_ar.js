@@ -35,7 +35,7 @@ window.EDU_I18N = {
     ],
     gisTabs: {
       chapters: "📘 الملخص (فصول 1–7)",
-      recordings: "🎙️ ملخص الريكوردات (5)",
+      recordings: "🎙️ ملخص الريكوردات (7)",
       raw: "📄 المصادر الأصلية والترانسكريبت",
       diagrams: "🎨 رسومات توضيحية",
       comparisons: "⚖️ المقارنات المهمة",
@@ -102,7 +102,7 @@ window.EDU_I18N = {
     ],
     gisTabs: {
       chapters: "📘 Summary (Ch. 1–7)",
-      recordings: "🎙️ Lecture Summaries (5)",
+      recordings: "🎙️ Lecture Summaries (7)",
       raw: "📄 Raw Chapters & Transcripts",
       diagrams: "🎨 Visual Diagrams",
       comparisons: "⚖️ Comparisons",
@@ -179,17 +179,17 @@ window.GIS_AR = {
       title: "الفصل الثاني — أنواع ونماذج بيانات GIS (GIS-2 p. 1–16)",
       badge: "Vector و Raster و Topology",
       recSrc: "GIS-2",
-      recLabel: "🎙️ ترانسكريبت المحاضرة 2",
+      recLabel: "🎙️ ترانسكريبت المحاضرة 2 و3",
       sections: [
         {
-          heading: "خصائص البيانات الثلاثية والنماذج المكانية والـ Topology",
+          heading: "خصائص البيانات الثلاثية والنماذج المكانية والـ Topology (أفخاخ المحاضرة 2 و3)",
           html: `
+            <div class="callout callout-warn"><strong>أفخاخ المحاضرة 3:</strong> (1) <strong>الطبيعي = Raster / البشري = Vector</strong> ده <em>الأنسب</em> <strong>مش إجباري</strong> (ممكن التحويل — فخ صح وغلط!). (2) <strong>علم الهندسة (Geometry) لا يصلح</strong> لأن التكبير يغيّر المساحة، بينما <strong>التوبولوجي (Topology) ينجح</strong> لثبات التجاور والاتصال. (3) <strong>جدول المكان وجدول الصفات لازم يتخزنوا منفصلين</strong> ويتربطوا فقط بـ <strong>Primary Key</strong>. (4) مقارنة Raster وVector بتيجي <strong>"من حيث"</strong> نقاط محددة.</div>
             <ul>
-              <li><strong>خصائص البيانات الثلاثية (Triplex — GIS-2 p. 3):</strong> الوصف (<code>Description / Attribute</code>) · المرجع المكاني (<code>Reference / Location</code>) · الزمن (<code>Time</code> — شرطي حسب الظاهرة).</li>
-              <li><strong>3 نماذج بيانات مكانية (GIS-2 p. 4–5):</strong> <strong><code>Vector</code></strong> (نقط، خطوط، مضلعات للظواهر البشرية المنفصلة) · <strong><code>Raster</code></strong> (شبكة خلايا/بيكسل للظواهر الطبيعية المستمرة) · <strong><code>Image</code></strong> (تفرق عن Raster إنها لا تملك صيغة داخلية للتحليل والنمذجة).</li>
-              <li><strong>قاعدة Mixed Pixel (سؤال بين السطور من الريكورد):</strong> البيكسل يشيل قيمة واحدة بس! لو اتداخلت ظاهرتين في بيكسل واحد: (1) <strong>قاعدة المساحة الغالبة (Majority / Dominant Area)</strong> · (2) <strong>قاعدة نقطة المركز (Center-Point Rule)</strong>.</li>
-              <li><strong>الـ Topology (GIS-2 p. 12–13):</strong> أسلوب رياضي ينظم البيانات بناءً على <strong>التجاور (Adjacency)</strong> و<strong>الاتصال (Connectivity)</strong> — وده اللي بيميز GIS عن برامج الرسم. في <code>Arc/Node Topology</code>، الـ <code>Isolated Node</code> تمثل نقطة (<code>Point</code>).</li>
-              <li><strong>ربط البيانات المكانية بالوصفية (GIS-2 p. 10–11):</strong> تتخزن منفصلة وتتربط عن طريق <strong>المفتاح الأساسي (<code>Primary Key</code>)</strong>.</li>
+              <li><strong>خصائص البيانات الثلاثية (Triplex — GIS-2 p. 3):</strong> الوصف (<code>Description</code>) · المرجع المكاني (<code>Reference</code>) · الزمن (<code>Time</code> — اختياري، يُهمل للظواهر الطبيعية البطيئة).</li>
+              <li><strong>3 نماذج بيانات مكانية (GIS-2 p. 4–5):</strong> <strong><code>Vector</code></strong> (نقط، خطوط <code>Start ≠ End</code>، مضلعات <code>Start == End</code>) · <strong><code>Raster</code></strong> (شبكة خلايا؛ قاعدة <code>Mixed Pixel</code>: المساحة الغالبة أو نقطة المركز) · <strong><code>Image</code></strong> (ملغية كدراسة متعمقة في المحاضرة 4).</li>
+              <li><strong>الـ Topology (GIS-2 p. 12–13):</strong> يعتمد على <strong>التجاور (Adjacency)</strong> و<strong>الاتصال (Connectivity)</strong> (مثل نظرية الرسوم البيانية). في <code>Arc/Node Topology</code>، الـ <code>Isolated Node</code> = نقطة (<code>Point</code>).</li>
+              <li><strong>أفضل قاعدة بيانات للـ GIS (GIS-2 p. 10–12):</strong> من بين 5 أنواع، <strong><code>Relational DBMS</code></strong> هو الأفضل والأكثر استخداماً (4 أسباب: البساطة، المرونة، كفاءة التخزين، طبيعة غير إجرائية). <em>(نظرية الـ Relational الأساسية ونقد SQL/PL-SQL غير داخلة في الامتحان.)</em></li>
             </ul>
           `
         }
@@ -198,15 +198,22 @@ window.GIS_AR = {
     {
       title: "الفصل الثالث — تجميع وتعديل البيانات (GIS-3 p. 1–11)",
       badge: "70–80% من التكلفة",
+      recSrc: "GIS-3",
+      recLabel: "🎙️ ترانسكريبت المحاضرة 4",
       sections: [
         {
-          heading: "التكلفة، مراحل التجميع، الرقمنة والمسح الضوئي، ومشاكل التعديل",
+          heading: "التكلفة، المصادر الـ 8، الرقمنة والمسح الضوئي، ومشاكل التعديل (أفخاخ المحاضرة 4)",
           html: `
+            <div class="callout callout-warn"><strong>أفخاخ المحاضرة 4:</strong>
+              • <strong>فخ التكلفة:</strong> في البرمجيات العادية أعلى تكلفة هي <strong>الصيانة (60–80%)</strong>، أما في <strong>GIS فأعلى تكلفة هي تجميع البيانات (70–80%، 5–10 أضعاف الهاردوير)</strong>. <strong>أمريكا فقط</strong> توفر بيانات جغرافية مجانية (لمواطنيها فقط).<br/>
+              • <strong>فخ تعدد الكاميرات ("الزاوية خادعة"):</strong> التصوير الجوي يحتاج <strong>3–4 كاميرات</strong>، والاستشعار عن بُعد يحتاج <strong>3 أقمار صناعية</strong> (24 قمر = 21 عامل + 3 احتياطي).<br/>
+              • <strong>فخ On-Screen Digitizing:</strong> نوعه <code>Vector</code> ويزيل <strong>أخطاء الهاردوير والنقل فقط</strong>، <strong>وليس أخطاء الإنسان!</strong>
+            </div>
             <ul>
-              <li><strong>التكلفة (GIS-3 p. 1):</strong> بناء قاعدة البيانات يمثل <strong>70–80% من التكلفة الكلية</strong> (5–10 أضعاف الهاردوير والسوفتوير).</li>
-              <li><strong>مراحل التجميع الـ 4 (GIS-3 p. 2–3):</strong> تحديد البيانات ← تجميع البيانات الورقية ← تجهيزها ← الرقمنة والتعديل (<code>Digitization &amp; Editing</code>).</li>
-              <li><strong>الرقمنة اليدوية (GIS-3 p. 4):</strong> تحويل إحداثيات لوحة الرقمنة لإحداثيات الخريطة يتم بـ <strong><code>Affine Transformation</code></strong>.</li>
-              <li><strong>7 مشاكل تعديل الـ Vector (GIS-3 p. 9):</strong> عدم إغلاق المضلعات (<code>Misclosures</code>) · <code>Overshoots / Undershoots</code> · تسمية المضلعات · <code>Knots / Wild lines</code> · <code>Slivers &amp; Gaps</code> · دمج لوحات الخرائط · تعميم الخطوط.</li>
+              <li><strong>مراحل التجميع الـ 5 (GIS-3 p. 2–3):</strong> تحديد البيانات ← تجميع الخرائط الورقية أولاً (لأنها الأدق؛ لازم توضح <strong>الجهة المعتمدة، المنشئ، المراجع، والتاريخ</strong>) ← التجهيز ← الرقمنة والتعديل ← حلقة التحقق ← قاعدة بيانات GIS.</li>
+              <li><strong>تصنيف المصادر الـ 8 (قاعدة المحاضرة 4):</strong> <em>أي صورة رقمية = Raster؛ باقي البيانات = Vector أسهل</em> (خرائط ورقية ومساحة وجداول = Vector · صور أقمار وجوية = Raster · GPS واستيراد مباشر وبيانات جاهزة مثل Kaggle حسب الصيغة).</li>
+              <li><strong>الرقمنة والمسح الضوئي (GIS-3 p. 4–8):</strong> لوحة الرقمنة اليدوية تستخدم <strong><code>Affine Transformation</code></strong> (الأعلى خطأً) · الماسح <strong><code>Drum/Roll</code></strong> للخرائط الكبيرة وعالي الدقة · <strong>زيادة الـ DPI</strong> = دقة أعلى، مسح أبطأ، حجم أكبر.</li>
+              <li><strong>7 مشاكل تعديل الـ Vector (GIS-3 p. 9):</strong> <code>Misclosures</code> · <code>Overshoots / Undershoots</code> · تسمية المضلعات · <code>Knots / Wild lines</code> · <code>Slivers &amp; Gaps</code> · دمج لوحات الخرائط · تعميم الخطوط.</li>
               <li><strong>5 مشاكل تعديل الـ Raster (GIS-3 p. 10):</strong> إزالة الضوضاء (<strong><code>Digital Filtering</code></strong>) · تنحيف الخطوط (1 بيكسل) · سد الفجوات (متوسط خطوط المسح) · إزالة البيكسلات الشاذة · إعادة التعيين (<code>Resampling</code>).</li>
             </ul>
           `
@@ -214,12 +221,17 @@ window.GIS_AR = {
       ]
     },
     {
-      title: "الموضوع الرابع — التعميم الكارتوجرافي Generalization (Generalization p. 1–7)",
-      badge: "10 طرق تعميم",
+      title: "الموضوع الرابع — التعميم الكارتوجرافي Generalization (Generalization p. 1–7 · سؤال مضمون ★)",
+      badge: "10 عمليات ★",
+      recSrc: "GIS-3",
+      recLabel: "🎙️ شرح التعميم (المحاضرة 4)",
       sections: [
         {
-          heading: "التعريف وطرق التعميم العشرة",
+          heading: "شكل سؤال الامتحان المضمون وطرق التعميم العشرة",
           html: `
+            <div class="callout callout-warn"><strong>🔥 سؤال مضمون في الامتحان (المحاضرة 4):</strong> قال الدكتور صراحةً: <em>"التعميم جزء أساسي في المقرر، ولن يخلو منه امتحان!!"</em><br/>
+            <strong>الشكل المتوقع:</strong> يعطيك <strong>صورتين</strong> (الأصلية مقابل المُعمَّمة) ويسألك: <strong>ما عملية التعميم التي حدثت؟ وعرّفها أو علّق عليها.</strong><br/>
+            <strong>نطاق الحفظ:</strong> بعض الكتب تذكر 13 عملية، لكن <strong>نحن مطالبون بالـ 10 عمليات دول فقط</strong>. التعميم ينتج بيانات <strong>افتراضية (Virtual)</strong> تقريبية وليس 100% مطابق للواقع.</div>
             <p><strong>التعريف (Generalization p. 1):</strong> تبسيط البيانات الجغرافية لجعل الخريطة أوضح عند <strong>مقاييس الرسم الصغيرة (Smaller Scales)</strong> مع الحفاظ على أهم الخصائص الجغرافية.</p>
             <ul>
               <li><strong>للخطوط (2):</strong> <code>Simplification</code> (حذف نقاط زائدة) · <code>Smoothing</code> (تنعيم الزوايا الحادة).</li>
@@ -327,6 +339,39 @@ window.GIS_AR = {
           <li><strong>سؤال بين السطور (Mixed Pixel):</strong> البيكسل يشيل قيمة واحدة بس: إما بـ <strong>قاعدة المساحة الغالبة (Dominant Area)</strong> أو <strong>نقطة المركز (Center-Point)</strong>.</li>
           <li><strong>أسئلة What / Where / When:</strong> <code>What</code> و <code>Where</code> دائماً مطلوبين، و <code>When</code> شرطي حسب تغير الظاهرة (يبقوا 2 أو 3 أسئلة).</li>
           <li><strong>جدول Raster vs Vector:</strong> مهم جداً للـ MCQ والصح والغلط.</li>
+        </ul>
+      `
+    },
+    {
+      title: "المحاضرة 3 (11 أكتوبر) — الهندسة مقابل التوبولوجي، قاعدة 'من حيث'، وRelational DB",
+      badge: "ملخص الريكورد",
+      recSrc: "GIS-2",
+      body: `
+        <div class="callout callout-warn"><strong>أفخاخ المحاضرة 3:</strong>
+          • <strong>مقارنة Raster وVector:</strong> بتيجي <strong>"من حيث"</strong> معايير محددة فقط — جاوب على المطلوب بس.<br/>
+          • <strong>الطبيعي = Raster / البشري = Vector:</strong> ده <em>الأنسب</em> <strong>وليس إجبارياً</strong> (فخ صح وغلط!).<br/>
+          • <strong>فصل الجداول:</strong> جدول المكان وجدول الصفات لازم يكونوا <strong>منفصلين</strong> ومربوطين بـ <code>Primary Key</code>.
+        </div>
+        <ul>
+          <li><strong>Geometry مقابل Topology:</strong> الهندسة لا تصلح في GIS (التكبير يغير المساحة)، بينما التوبولوجي ينجح لثبات التجاور والاتصال.</li>
+          <li><strong>أفضل قاعدة بيانات للـ GIS:</strong> <strong><code>Relational</code></strong> من بين 5 أنواع (بسيط، مرن، كفاءة تخزين، غير إجرائي).</li>
+          <li><strong>ملغي من الامتحان:</strong> شرح الـ Relational Model الأساسي ونقد SQL وOracle PL/SQL.</li>
+        </ul>
+      `
+    },
+    {
+      title: "🔥 المحاضرة 4 (18 أكتوبر) — سؤال التعميم المضمون، المصادر الـ 8، وأفخاخ الرقمنة",
+      badge: "سؤال امتحان مضمون ★",
+      recSrc: "GIS-3",
+      body: `
+        <div class="callout callout-warn"><strong>🔥 سؤال مضمون في الامتحان (التعميم — Generalization):</strong> <em>"التعميم جزء أساسي في المقرر، ولن يخلو منه امتحان!!"</em><br/>
+        <strong>الشكل:</strong> صورتين (الأصلية والمُعمَّمة) ← حدد أي عملية من <strong>الـ 10 عمليات</strong> (10 فقط مش 13!) وعرّفها/علّق عليها.</div>
+        <ul>
+          <li><strong>فخ التكلفة:</strong> أعلى تكلفة في البرمجيات العادية = <strong>الصيانة (60–80%)</strong>، أما في GIS = <strong>تجميع البيانات (70–80%، 5–10 أضعاف الهاردوير)</strong>. أمريكا فقط توفر البيانات مجاناً (لمواطنيها فقط).</li>
+          <li><strong>قاعدة المصادر الـ 8:</strong> أي صورة رقمية = <code>Raster</code>؛ باقي البيانات = <code>Vector</code> أسهل.</li>
+          <li><strong>4 شروط للخرائط الورقية:</strong> الجهة المعتمدة، المنشئ، المراجع، التاريخ.</li>
+          <li><strong>فخ تعدد الكاميرات ("الزاوية خادعة"):</strong> التصوير الجوي يحتاج <strong>3–4 كاميرات</strong>؛ الأقمار الصناعية <strong>3 أقمار</strong>.</li>
+          <li><strong>أفخاخ الرقمنة وDPI:</strong> <code>On-Screen Digitizing</code> (Vector) يزيل <strong>أخطاء الهاردوير فقط</strong> وليس أخطاء الإنسان. زيادة الـ <strong>DPI</strong> = دقة أعلى، مسح أبطأ، حجم أكبر. نموذج <code>Image</code> ملغي.</li>
         </ul>
       `
     },
