@@ -185,6 +185,85 @@ window.GIS_DATA = {
     }
   ],
 
+  recordings: [
+    {
+      title: "🔥 Post-Midterm Lecture (Dec 6 · 79 min) — Spatial Referencing, Projections, UTM & GPS",
+      badge: "HIGHEST EXAM VALUE ★",
+      body: `
+        <div class="callout callout-warn"><strong>Frequent Exam Question — Country-to-Projection Matching:</strong>
+          <ul>
+            <li><strong>Cylindrical (Rectangular):</strong> Egypt (mainland), Libya, Saudi Arabia, Arabian Peninsula, Algeria (upper 2/3)</li>
+            <li><strong>Conic (Triangular):</strong> <strong>Sinai</strong> <em>(Egypt needs 2 projections: Cylindrical mainland + Conic Sinai!)</em>, Jordan, Palestine, Algeria (lower 1/3)</li>
+            <li><strong>Azimuthal / Planar (Circular):</strong> Australia, Cyprus, most islands</li>
+          </ul>
+        </div>
+        <ul>
+          <li><strong>Quoted Past MCQ Trick:</strong> <em>"How many coordinates on Earth's surface?"</em> → <strong>3</strong> (Latitude, Longitude, and <strong>Elevation Z</strong> relative to MSL = 0), <strong>NOT 2!</strong> (2D is only for flat maps.)</li>
+          <li><strong>Memorize All Abbreviations (Explicitly Warned):</strong> <code>GCS</code>, <code>PCS</code>, <code>MSL</code>, <code>WGS 72</code>, <code>WGS 84</code>, <code>UTM</code>, <code>GPS</code>.</li>
+          <li><strong>Earth Shape Models:</strong> <strong>Geoid</strong> (explicitly flagged exam definition — true irregular gravity/MSL surface) · <strong>Spheroid/Sphere</strong> (&gt;21 km error) · <strong>Ellipsoid</strong> (&lt;100 m error; Isaac Newton first proved oblate ellipsoid; Egyptian King Farouk ellipsoid &lt;5–6 m error).</li>
+          <li><strong>5 Projection Distortions:</strong> Area, Distance, Direction, Angle, Shape (no projection preserves all 5). <strong>Mercator &amp; UTM</strong> (60 zones × 6°, Easting &amp; Northing only, no negatives, False Easting 500,000 m, ~4/10,000 distortion) flagged as likely exam topic.</li>
+          <li><strong>GPS / GNSS:</strong> 24 satellites (21 active + 3 spare, 6 orbits × 4, 11h 58m orbit); 3 Segments (Space, Control: Master in Colorado + 4 monitoring stations, User); 3 systems: <strong>GPS</strong> (USA), <strong>GLONASS</strong> (Russia), <strong>Galileo</strong> (EU).</li>
+          <li><strong>Excluded from Exam:</strong> Complex mathematical transformation equations between GCS and Cartesian <code>(X, Y, Z)</code> will NOT be on the exam.</li>
+        </ul>
+      `
+    },
+    {
+      title: "Lecture 1 (Sep 27 · 65 min) — Global Reference Criteria, Tools vs. Technology & Foundations",
+      badge: "Transcribed & Summarized",
+      body: `
+        <div class="callout callout-warn"><strong>Past Exam Question Style — Global Location Reference:</strong> Given street address, ZIP code, city name, and Lat/Long — which qualifies as a <strong>Global Reference</strong> and why? Must satisfy <strong>4 criteria: Global, Unchanging/Static, Measurable, Unrepeated</strong> → only <strong>Lat/Long, X-Y-Z, and Mercator</strong> pass! <em>(Place names repeat: Alexandria = 33 worldwide, Paris = 71!)</em></div>
+        <ul>
+          <li><strong>GIS Definition Rule:</strong> Write the <strong>final/general ("In General")</strong> definition unless a specific author/year (USGS, 1989, 2002) is asked.</li>
+          <li><strong>Subsystems Count Trick:</strong> Total number of GIS subsystems is <strong>open</strong> (not fixed); <strong>minimum essential = 4</strong> (Input, Storage &amp; Retrieval, Analysis, Output).</li>
+          <li><strong>Tools vs. Technology:</strong> Storage/retrieval only = <strong>Tools</strong>; Analysis + decision support = <strong>Technology</strong> (true GIS).</li>
+          <li><strong>History Milestone:</strong> <strong>Roger Tomlinson (1968)</strong> — <em>"A Geographic Information System for Regional Planning"</em> = <strong>Father of GIS</strong>.</li>
+          <li><strong>Procedures = Methods</strong> (synonymous in the 5 circular GIS components). No single individual Owner/Customer in GIS because GIS is typically public/global.</li>
+        </ul>
+      `
+    },
+    {
+      title: "Lecture 2 (Oct 4 · 70 min) — Mixed Pixel 2 Rules, What/Where/When & Raster vs. Vector",
+      badge: "Transcribed & Summarized",
+      body: `
+        <div class="callout callout-warn"><strong>"Between-the-Lines" Exam Favorite — Mixed Pixel Conflict (2 Rules):</strong> A raster pixel holds <strong>only 1 value</strong> (cannot be split). When two phenomena overlap in one pixel:<br/>
+          <strong>1) Dominant Area / Majority Rule</strong> (most common) · <strong>2) Center-Point Rule</strong> (value at exact pixel center, even if smaller area).
+        </div>
+        <ul>
+          <li><strong>What / Where / When Exam Question:</strong> <code>What</code> (Value) and <code>Where</code> (Location) are always required; <code>When</code> (Time) is conditional (required for dynamic human phenomena, omitted for slow natural changes like coastal erosion → <strong>2 or 3 questions</strong>).</li>
+          <li><strong>Raster vs. Vector Table:</strong> Explicitly flagged as very important for <strong>MCQ &amp; True/False</strong> (Raster = large storage, faster matrix overlay <code>A[i][j]</code>, continuous/natural; Vector = small storage, discrete/human, hardcopy maps). Conversion between Raster &amp; Vector is allowed.</li>
+          <li><strong>Verbal Extras:</strong> Sea level = <code>0</code> (negative elevation example: Qattara Depression); <strong>Digitizer</strong> traces paper maps into Vector; <strong>Fractals</strong> (natural shapes have fractional dimensions vs. integer for human-made shapes).</li>
+        </ul>
+      `
+    },
+    {
+      title: "Lecture 5 (Oct 25 · 79 min Complete) — Maps vs. Reports, 5 Scope Factors & Analysis Process",
+      badge: "Transcribed & Summarized",
+      body: `
+        <div class="callout callout-warn"><strong>Explicitly Flagged MCQ / T-F — Maps vs. Reports:</strong> <strong>Maps</strong> are best for showing geographic <strong>relationships</strong>; <strong>Reports</strong> are best for summarizing <strong>numeric/tabular data &amp; calculated values</strong>.</div>
+        <ul>
+          <li><strong>Analytical Problem-Solving Question (Likely in Final):</strong> Given a real-world scenario, define its <strong>Scope (5 questions)</strong>, workflow steps, and appropriate spatial analysis methods.</li>
+          <li><strong>5 Factors Determining Scope (Heavily Emphasized):</strong> <strong>Project Objective (#1)</strong>, Available Data, Spatial Scale, Time Period, Required Accuracy.</li>
+          <li><strong>Exam Writing Rules:</strong> <em>"List"</em> = titles only; single item = full detail; <strong>no map drawing</strong> required.</li>
+          <li><strong>Trap Alerts:</strong> GIS Analysis ≠ Statistics (Statistics is only a minor subset for attributes). <strong>Query by Attribute</strong> acts like a plain DB (returns names without map locations), whereas <strong>Query by Location</strong> links data directly to place.</li>
+        </ul>
+      `
+    },
+    {
+      title: "Lecture 6 (Nov 1 · 76 min) — 8 Analysis Types, WIMP/DTM Abbreviations & Unseen Scenarios",
+      badge: "Transcribed & Summarized",
+      body: `
+        <div class="callout callout-warn"><strong>Abbreviations Warned for MCQs:</strong> Memorize <code>WIMP</code> (Windows, Icons, Menus, Pointers), <code>DTM</code>, <code>DEM</code>, <code>TIN</code>, <code>DTA</code>, <code>IR</code>, <code>DBMS</code>, <code>GUI</code>, <code>DSS</code>.</div>
+        <ul>
+          <li><strong>GIS &amp; AI = DSS (Core Principle):</strong> GIS (and AI) only <em>supports</em> human decision-making and never makes the final decision.</li>
+          <li><strong>Unseen External Scenarios:</strong> Exam may give an external scenario and ask which analysis type, input layers, and workflow steps fit (practice: 500 m River Buffer · 4-Layer Hospital Suitability · 125 Housing Units Overlay).</li>
+          <li><strong>4 Causes of Missing Data (Interpolation):</strong> Human digitization error, scanning error, generalization, satellite/aerial noise.</li>
+          <li><strong>Network Analysis:</strong> Most used connectivity operation in Computer Science (shortest/best path, tied to Graphs &amp; Operations Research).</li>
+          <li><strong>Pre-Analysis Accuracy:</strong> Spatial measurements require <strong>≥ 99.9%</strong> map accuracy (0.5 cm shift in boundary arbitration = huge area).</li>
+        </ul>
+      `
+    }
+  ],
+
   diagrams: [
     {
       title: "1. Vector (Object-Based) vs. Raster (Field-Based) Data Models",

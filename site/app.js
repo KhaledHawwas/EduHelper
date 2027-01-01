@@ -996,6 +996,16 @@
       `).join("") : `<div class="card">No GIS chapters matched "<strong>${gisQuery}</strong>".</div>`;
     }
 
+    else if (gisTab === "recordings") {
+      const items = (gis.recordings || []).filter((r) => gisMatches(r.title + " " + r.body));
+      gisTabContent.innerHTML = items.length ? items.map((r) => `
+        <div class="card">
+          <h3>${r.title} <span class="pill pill-urgent">${r.badge}</span></h3>
+          ${r.body}
+        </div>
+      `).join("") : `<div class="card">No lecture recording notes matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
     else if (gisTab === "diagrams") {
       const items = gis.diagrams.filter((d) => gisMatches(d.title + " " + d.caption));
       gisTabContent.innerHTML = items.length ? items.map((d) => `
