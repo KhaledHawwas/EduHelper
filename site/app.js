@@ -64,6 +64,16 @@
     }
     const gisH1 = document.querySelector("#view-gis h1");
     if (gisH1) gisH1.textContent = t("gisTitle");
+    const gisScopeCards = document.querySelectorAll("#view-gis .scope-card");
+    const scopeArr = (i18n[lang] && i18n[lang].gisScope) || [];
+    gisScopeCards.forEach((card, idx) => {
+      if (scopeArr[idx]) {
+        const st = card.querySelector(".scope-title");
+        const sp = card.querySelector("p");
+        if (st) st.textContent = scopeArr[idx].title;
+        if (sp) sp.innerHTML = scopeArr[idx].text;
+      }
+    });
 
     const gTabs = (i18n[lang] && i18n[lang].gisTabs) || {};
     document.querySelectorAll("#gisTabs .tab-btn").forEach((b) => { if (gTabs[b.dataset.tab]) b.textContent = gTabs[b.dataset.tab]; });
@@ -82,6 +92,8 @@
       applyLangChrome();
       renderSchedule();
       renderCourseGrid();
+      renderDVTab();
+      renderMLTab();
       renderGISTab();
     });
   }
@@ -208,7 +220,8 @@
         </div>
       `).join("") : `<div class="card">No lecture notes matched "<strong>${searchQuery}</strong>".</div>`;
     } else if (currentTab === "recordings") {
-      const items = (dv.recordings || []).filter((r) => matchesSearch(r.title + " " + r.body));
+      const dvRecs = (lang === "ar" && window.DV_AR_RECORDINGS) ? window.DV_AR_RECORDINGS : (dv.recordings || []);
+      const items = dvRecs.filter((r) => matchesSearch(r.title + " " + r.body));
       dvTabContent.innerHTML = items.length ? items.map((r) => `
         <div class="card">
           <h3><span class="card-title-text">${r.title}</span><span class="pill pill-live">${r.badge}</span></h3>
@@ -791,15 +804,18 @@
         </div>
       `).join("") : `<div class="card">No diagrams matched "<strong>${gisQuery}</strong>".</div>`;
     } else if (gisTab === "comparisons") {
-      const items = gis.comparisons.filter((c) => gisMatches(c.title + " " + c.html));
+      const srcComp = (lang === "ar" && gisAr && gisAr.comparisons) ? gisAr.comparisons : gis.comparisons;
+      const items = srcComp.filter((c) => gisMatches(c.title + " " + c.html));
+      const badgeTxt = lang === "ar" ? "مقارنة امتحان" : "Comparison Ready";
       gisTabContent.innerHTML = items.length ? items.map((c) => `
         <div class="card">
-          <h3><span class="card-title-text">${linkifyGisCitations(c.title)}</span><span class="pill pill-warn">Comparison Ready</span></h3>
+          <h3><span class="card-title-text">${linkifyGisCitations(c.title)}</span><span class="pill pill-warn">${badgeTxt}</span></h3>
           ${linkifyGisCitations(c.html)}
         </div>
       `).join("") : `<div class="card">No comparisons matched "<strong>${gisQuery}</strong>".</div>`;
     } else if (gisTab === "lists") {
-      const items = gis.lists.filter((l) => gisMatches(l.title + " " + l.mnemonic + " " + l.items.join(" ")));
+      const srcLists = (lang === "ar" && gisAr && gisAr.lists) ? gisAr.lists : gis.lists;
+      const items = srcLists.filter((l) => gisMatches(l.title + " " + l.mnemonic + " " + l.items.join(" ")));
       gisTabContent.innerHTML = items.length ? items.map((l) => `
         <div class="card">
           <h3><span class="card-title-text">${linkifyGisCitations(l.title)}</span><span class="pill pill-live">🧠 ${l.mnemonic}</span></h3>

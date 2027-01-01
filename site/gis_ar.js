@@ -19,6 +19,20 @@ window.EDU_I18N = {
     thStatus: "الحالة",
     thAction: "إجراء",
     gisTitle: "نظم المعلومات الجغرافية (GIS) — الدليل الشامل من المصادر الرسمية",
+    gisScope: [
+      {
+        title: "✅ المصادر الرسمية المغطاة",
+        text: "<strong>GIS-1</strong> حتى <strong>GIS-5</strong> + <strong>Generalization in GIS</strong> + <strong>GIS-Book</strong> (شامل ما بعد الميدتيرم: <strong>الفصل 5 إنتاج الخرائط</strong>، <strong>الفصل 6 الإرجاع المكاني</strong>، و<strong>الفصل 7 برامج GIS</strong>)."
+      },
+      {
+        title: "📝 نظام الامتحان وقواعد الكتابة",
+        text: "<strong>إجابات مختصرة ومحددة</strong> فقط (بدون رغي طويل). الأسئلة المقالية غالباً <strong>مقارنة</strong> أو <strong>اذكر (List)</strong> + أسئلة اختيار من متعدد (MCQ) للفهم."
+      },
+      {
+        title: "⚠️ أهم أفخاخ الامتحان",
+        text: "تعريف GIS ← اكتب تعريف <strong>\"In General\"</strong> (مش Phillips 2002 إلا لو طلبه). مميزات GIS ← التزم بـ <strong>الـ 4 مميزات الرسمية</strong> فقط. أبو الـ GIS = <strong>Roger Tomlinson</strong>."
+      }
+    ],
     gisTabs: {
       chapters: "📘 الملخص (فصول 1–7)",
       recordings: "🎙️ ملخص الريكوردات (5)",
@@ -72,6 +86,20 @@ window.EDU_I18N = {
     thStatus: "Status",
     thAction: "Action",
     gisTitle: "GIS (Geographical Information Systems) — Complete Study Guide",
+    gisScope: [
+      {
+        title: "✅ Official Sources Covered",
+        text: "<strong>GIS-1</strong> to <strong>GIS-5</strong> + <strong>Generalization in GIS</strong> + <strong>GIS-Book</strong> (including post-midterm <strong>Ch. 5 Map Production</strong>, <strong>Ch. 6 Spatial Referencing</strong>, &amp; <strong>Ch. 7 GIS Software</strong>)."
+      },
+      {
+        title: "📝 Exam Style & Writing Rules",
+        text: "<strong>Concise, specific answers</strong> only (no long essays). Written questions are typically <strong>Comparison (مقارنة)</strong> or <strong>List (اذكر)</strong> + conceptual MCQs."
+      },
+      {
+        title: "⚠️ Key Exam Traps",
+        text: "GIS Definition → use the <strong>\"In General\"</strong> definition (not Phillips 2002). GIS Advantages → stick strictly to the <strong>4 official advantages</strong>. Father of GIS = <strong>Roger Tomlinson</strong>."
+      }
+    ],
     gisTabs: {
       chapters: "📘 Summary (Ch. 1–7)",
       recordings: "🎙️ Lecture Summaries (5)",
@@ -326,5 +354,127 @@ window.GIS_AR = {
         </ul>
       `
     }
+  ],
+  comparisons: [
+    {
+      title: "1. البيانات الشبكية (Raster) مقابل البيانات الاتجاهية (Vector) — (GIS-2 p. 8–9)",
+      html: `
+        <div class="table-card"><table class="data-table">
+          <thead><tr><th>وجه المقارنة</th><th>البيانات الشبكية (Raster — Field-Based)</th><th>البيانات الاتجاهية (Vector — Object-Based)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>التمثيل</strong></td><td>شبكة من الخلايا / البيكسلات (صفوف وأعمدة)</td><td>نقاط، خطوط (Arcs)، ومضلعات بإحداثيات <code>(X, Y)</code></td></tr>
+            <tr><td><strong>أمثلة</strong></td><td>الارتفاعات (DEM)، الحرارة، صور الأقمار الصناعية</td><td>الطرق، المباني، قطع الأراضي، شبكات المرافق</td></tr>
+            <tr><td><strong>الشكل الهندسي</strong></td><td>سطح متصل مقسم لمربعات متساوية</td><td>كائنات منفصلة بحدود دقيقة وحادة</td></tr>
+            <tr><td><strong>الدقة (Resolution)</strong></td><td>ثابتة بحجم الخلية (خلية أصغر = دقة أعلى وحجم أكبر)</td><td>مستقلة عن المقياس (إحداثيات دقيقة)</td></tr>
+            <tr><td><strong>حجم الملف</strong></td><td>كبير (يخزن كل خلية)</td><td>صغير ومضغوط</td></tr>
+            <tr><td><strong>قوة التحليل</strong></td><td>التطابق (Overlay)، نمذجة التضاريس، الحسابات على الخلايا</td><td>تحليل الشبكات (Network)، الطوبولوجيا، القياس الدقيق</td></tr>
+            <tr><td><strong>الصيغ (Formats)</strong></td><td>GeoTIFF, IMG, JPEG, PNG</td><td>Shapefile (.shp), GeoJSON, KML, GPKG</td></tr>
+            <tr><td><strong>العيوب</strong></td><td>حواف متدرجة (Blocky)، ضعيف في الشبكات والطوبولوجيا</td><td>هيكل بيانات معقد، ضعيف مع الظواهر المستمرة</td></tr>
+          </tbody>
+        </table></div>
+      `
+    },
+    {
+      title: "2. الشبكة الجغرافية (Graticule) مقابل الشبكة المسقطة (Grid) — (GIS-Book p. 59–60, 66–71)",
+      html: `
+        <div class="table-card"><table class="data-table">
+          <thead><tr><th>المعيار</th><th>Graticule (نظام جغرافي GCS)</th><th>Grid (نظام مسقط PCS)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>شكل الخطوط</strong></td><td>خطوط طول وعرض منحنية (تلتقي عند القطبين)</td><td>خطوط مستقيمة متوازية ومتعامدة (Eastings / Northings)</td></tr>
+            <tr><td><strong>وحدة القياس</strong></td><td>درجات ودقائق وثوانٍ (مثل <code>WGS 84</code>)</td><td>أمتار / وحدات خطية (مثل <code>UTM</code>: 60 منطقة × 6°)</td></tr>
+            <tr><td><strong>السطح</strong></td><td>إلبسويد / كرة ثلاثية الأبعاد (أكبر من 1 كم)</td><td>مستوى مسطح ثنائي الأبعاد (2D)</td></tr>
+          </tbody>
+        </table></div>
+      `
+    },
+    {
+      title: "3. أوضاع التحرير وأنواع الماسحات الضوئية (GIS-3 p. 6–10)",
+      html: `
+        <div class="table-card"><table class="data-table">
+          <thead><tr><th>المقارنة</th><th>النوع الأول</th><th>النوع الثاني</th></tr></thead>
+          <tbody>
+            <tr><td><strong>الماسحات الضوئية (p. 6–7)</strong></td><td><strong>Flatbed Scanner:</strong> الخريطة توضع مسطحة على الزجاج؛ مناسب للخرائط الصغيرة والصلبة</td><td><strong>Drum Scanner:</strong> الخريطة تُلف حول أسطوانة دوّارة؛ دقة عالية للخرائط الكبيرة</td></tr>
+            <tr><td><strong>وضع التحرير (p. 8–9)</strong></td><td><strong>Batch Mode:</strong> قواعد تلقائية يطبقها البرنامج على كامل البيانات دفعة واحدة</td><td><strong>Interactive Mode:</strong> المستخدم يفحص ويصلّح الأخطاء يدوياً على الشاشة</td></tr>
+            <tr><td><strong>مشاكل التحرير</strong></td><td><strong>Vector (7 مشاكل):</strong> عدم إغلاق، Overshoot/Undershoot، تسميات، عقد، فجوات، دمج لوحات، تعميم</td><td><strong>Raster (5 مشاكل):</strong> ضوضاء (فلتر رقمي)، ترقيق خطوط (1 px)، فجوات (متوسط خطوط المسح)، بيكسلات شاردة، إعادة تعيين</td></tr>
+          </tbody>
+        </table></div>
+      `
+    },
+    {
+      title: "4. برنامج ArcGIS مقابل QGIS (GIS-Book p. 76–85)",
+      html: `
+        <div class="table-card"><table class="data-table">
+          <thead><tr><th>وجه المقارنة</th><th>ArcGIS (شركة ESRI)</th><th>QGIS (Quantum GIS)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>الترخيص والتكلفة</strong></td><td>تجاري / مدفوع (~ثلث حصة السوق)</td><td>مجاني ومفتوح المصدر (مجاني التكلفة + حرية التعديل)</td></tr>
+            <tr><td><strong>المعمارية</strong></td><td>3 مستويات (<code>ArcView → ArcEditor → ArcInfo</code>) و3 وحدات (<code>ArcMap, ArcCatalog, ArcToolbox</code>)</td><td>واجهة موحدة شاملة ("All ensuite")</td></tr>
+            <tr><td><strong>نظام التشغيل</strong></td><td>أساساً Windows</td><td>متعدد الأنظمة (Windows, macOS, Linux)</td></tr>
+          </tbody>
+        </table></div>
+      `
+    }
+  ],
+  lists: [
+    { title: "المكونات الـ 5 لنظام GIS (GIS-1 p. 7–8)", mnemonic: "H-S-D-P-M", items: ["الأجهزة (Hardware)", "البرمجيات (Software)", "البيانات (Data — أهم مكون)", "الأفراد (People)", "الطرق والإجراءات (Methods / Procedures)"] },
+    { title: "الأنظمة الفرعية الوظيفية الـ 4 (GIS-1 p. 9–10)", mnemonic: "I-S-M-O", items: ["إدخال البيانات (Data Input)", "التخزين والاسترجاع (Data Storage & Retrieval)", "المعالجة والتحليل (Data Manipulation & Analysis — قلب النظام)", "الإخراج والعرض (Data Output & Display)"] },
+    { title: "المميزات الـ 4 الرسمية لـ GIS (GIS-1 p. 12 · GIS-Book p. 13)", mnemonic: "C-B-I-M (التزم بالـ 4 دول فقط!)", items: ["توفير التكاليف من زيادة الكفاءة (Cost Savings: 10–30%)", "اتخاذ قرارات أفضل (Better Decision Making)", "تحسين التواصل (Improved Communication)", "الإدارة الجغرافية (Managing Geographically)"] },
+    { title: "مشاكل تحرير الـ Vector الـ 7 (GIS-3 p. 9)", mnemonic: "M-O-L-K-S-C-G", items: ["عدم إغلاق المضلعات (Polygon misclosures)", "الخطوط الزائدة والناقصة (Overshoots and undershoots)", "تسميات المضلعات (Polygon labels)", "العقد والخطوط الشاذة (Knots, backtracks, wild lines)", "الفجوات والشرائح (Slivers and gaps)", "دمج لوحات الخرائط (Map sheet combination)", "تعميم الخطوط (Line generalization)"] },
+    { title: "مشاكل تحرير الـ Raster الـ 5 (GIS-3 p. 10)", mnemonic: "N-L-G-S-R", items: ["إزالة الضوضاء (Noise removal — بالفلتر الرقمي)", "ترقيق الخطوط (Line thinning — لسمك 1 بيكسل)", "إزالة الفجوات (Gap removal — بمتوسط خطوط المسح)", "إزالة البيكسلات الشاردة (Stray pixel removal)", "إعادة التعيين (Re-assigning / Resampling)"] },
+    { title: "أنواع التحليل المكاني الـ 8 (GIS-4 p. 10–19)", mnemonic: "M-R-O-B-B-N-C-T", items: ["القياسات المكانية والإحصائية (Spatial Measurements)", "الاسترجاع والاستعلام (Information Retrieval — وصفي ومكاني)", "التطابق المكاني (Spatial Overlay: تقاطع، اتحاد، فرق، مكمل)", "تحليل الحدود والتقسيم (Boundary Analysis / Districting)", "الأحزمة المكانية (Buffer Analysis)", "عمليات الجوار (Neighborhood: بحث، تضاريس، Interpolation، كنتور)", "عمليات الاتصال (Connectivity: تجاور، قرب، رؤية Viewshed، تحليل الشبكات)", "تحليل التضاريس الرقمية (Digital Terrain Analysis: DTM/DEM, TIN)"] },
+    { title: "العناصر الـ 7 الأساسية للخريطة (GIS-5 p. 12–15)", mnemonic: "B-T-L-S-N-F-S", items: ["جسم الخريطة (Map Body — الأهم + خريطة داخلية Inset)", "عنوان الخريطة (Map Title — أول ما يُقرأ)", "مفتاح الخريطة (Legend)", "مقياس الرسم (Scale Bar — كلمات، كسر RF، خطي)", "سهم الشمال (North Arrow)", "إطار الخريطة (Map Border / Frame)", "معلومات المصدر (Source Info / Acknowledgements)"] },
+    { title: "المبادئ الـ 8 لتصميم خريطة جيدة (GIS-5 p. 15–16)", mnemonic: "C-S-B-C-A-C-R-V", items: ["الوضوح (Clarity)", "البساطة (Simplicity)", "التوازن (Balance)", "اختيار الألوان (Colour Selection)", "الدقة (Accuracy)", "الاتساق (Consistency)", "قابلية القراءة (Readability)", "التسلسل البصري (Visual Hierarchy)"] },
+    { title: "طرق التصنيف الـ 5 للخرائط (GIS-5 p. 16–17)", mnemonic: "E-Q-N-S-M", items: ["فترات متساوية (Equal Interval)", "كميات متساوية (Quantile)", "الفواصل الطبيعية (Natural Breaks / Jenks — يقلل التباين داخل الفئة ويعظّمه بين الفئات)", "الانحراف المعياري (Standard Deviation)", "تصنيف يدوي (Manual Classification)"] },
+    { title: "5 أسباب لاستخدام QGIS (GIS-Book p. 83–85)", mnemonic: "Free · Free · Dev · Docs · Cross", items: ["مجاني التكلفة (Free of cost)", "مفتوح المصدر وحر التعديل (Free as in liberty)", "في تطور مستمر (Constantly developing)", "توثيق ومساعدة واسعة (Extensive documentation)", "متعدد الأنظمة (Cross-platform: Windows, macOS, Linux)"] }
   ]
 };
+
+window.DV_AR_RECORDINGS = [
+  {
+    title: "المحاضرة 1 — تنبيهات الامتحان وشرح الأمثلة الواقعية (29 سبتمبر · 33:43)",
+    badge: "مفرّغ ومشروح",
+    body: `
+      <div class="callout callout-warn"><strong>قاعدة واضحة للامتحان:</strong> أي سلايد تم تخطيه أو المرور عليه سريعاً في المحاضرة (مثل تفاصيل مثلث ألوان CRT/LED) <strong>مش جاي في الامتحان</strong> — ركّز على اللي اتشرح فعلياً.</div>
+      <h4>المواضيع المؤكّد عليها بشدة</h4>
+      <ul>
+        <li><strong>الأهداف الـ 3 الأساسية (تم التأكيد عليها):</strong>
+          <strong>Explore (الاستكشاف)</strong>: فحص البيانات واكتشاف الضوضاء والتكرار والارتباط وتجهيزها (مثل درجات الطلاب وGPA) ·
+          <strong>Analyze (التحليل)</strong>: تكوين واختبار فرضية وفحص الدقة والخطأ (مثل التحقق من فرضية ورم دماغي في أشعة MRI) ·
+          <strong>Present (العرض)</strong>: توصيل النتائج عبر لوحات عرض (Dashboards) بشرط أن تكون البيانات نظيفة ومفهومة.
+        </li>
+        <li><strong>خط الأنابيب ذو الـ 4 مراحل بأمثلة واقعية:</strong>
+          <ul>
+            <li><strong>Acquisition (الجمع):</strong> <em>لحظي Real-time</em> (الحساسات فيها ضوضاء مثل رمش العين وإضاءة الغرفة في إشارات EEG، أو حساسات السيارة اللي تقرأ المطب كتصادم) مقابل <em>Offline</em> (ملفات CSV أو Kaggle).</li>
+            <li><strong>Enhancement (التحسين):</strong> إزالة الضوضاء والقيم الشاذة (مثل GPA = <code>4.5</code> أو قيم سالبة)، التطبيع إلى <code>[0, 1]</code>، إزالة التكرار، وتعويض القيم المفقودة بالمتوسط.</li>
+            <li><strong>Mapping (الربط البصري):</strong> تحويل الفئات لألوان أو أرقام (مثل خريطة مرض: <code>1</code> مصاب، <code>0</code> سليم).</li>
+            <li><strong>Rendering (التصيير):</strong> إسقاط بيانات 3D أو 4D (مع الزمن) على شاشة 2D (مثل PlayStation ونظارات VR).</li>
+          </ul>
+        </li>
+        <li><strong>SciVis مقابل InfoVis (سؤال متكرر):</strong> <strong>SciVis</strong> = مكاني-زمني (Space + Time)، بيانات مستمرة/طيفية (MRI، أشعة X، فلك، خلايا شمسية، زلازل). <strong>InfoVis</strong> = بيانات منفصلة وجدولية (CSV، جداول، هيستوجرام).</li>
+        <li><strong>راحة العين والإضاءة (Luminance):</strong> <code>59% أخضر + 30% أحمر + 11% أزرق</code> — العين ترتاح أكثر للأخضر وأقل حساسية للأزرق.</li>
+        <li><strong>اكتشاف الرسومات السيئة:</strong> تدرج ألوان مضلل · محور مقطوع لا يبدأ من الصفر (مثل البدء من <code>316</code>) · تكدس النقاط (Overplotting).</li>
+      </ul>
+    `
+  },
+  {
+    title: "المحاضرة 2 — تنبيهات الامتحان وشرح الأمثلة الواقعية (6 أكتوبر · 32:47)",
+    badge: "مفرّغ ومشروح",
+    body: `
+      <div class="callout callout-warn"><strong>تنبيه امتحان مباشر:</strong> ممكن تيجي مسألة أرقام واحدة في الامتحان وتُطلب منك تحسب <strong>كل حاجة من الأول للآخر</strong>: Mean وMedian وMode وQuartiles وFive-Number Summary وIQR وVariance وStandard Deviation.</div>
+      <h4>توضيحات وأمثلة مهمة</h4>
+      <ul>
+        <li><strong>بيانات الشبكات (Graph/Network — نتفليكس مقابل البحث):</strong> البحث العادي يطابق كلمات فقط، أما نظام التوصية في Netflix فيتتبع الممثلين والأفلام والصفحات ويحسب التشابه والمسافة لاقتراح أعمال جديدة.</li>
+        <li><strong>البيانات المرتبة والجينوم والإشارات:</strong> مشروع الجينوم المصري يحلل تسلسل الـ DNA (<code>T, G, A, C</code>) للتنبؤ بالأمراض قبل 10–20 سنة؛ وقمم إشارات ECG/EEG تكشف نوبات الصرع أو الأزمات القلبية.</li>
+        <li><strong>الدقة والتوزيع:</strong> تحسين صور MRI يوضح الدقة (Resolution)؛ وسقف الـ GPA عند <code>4.0</code> يوضح ضرورة تطبيع القيم الخارجة عن النطاق.</li>
+        <li><strong>الثنائي المتماثل مقابل غير المتماثل (مهم جداً):</strong> <code>ذكر/أنثى</code> = متماثل (Symmetric)؛ <code>إيجابي/سلبي</code> في تحليل مرض = غير متماثل (Asymmetric) لأن الإيجابي أهم بكثير.</li>
+        <li><strong>Interval مقابل Ratio:</strong> الفرق الجوهري هو <strong>الصفر الحقيقي (True Zero)</strong> (الـ Interval مثل °C/°F ليس له صفر حقيقي؛ أما Ratio فله صفر حقيقي).</li>
+        <li><strong>أمثلة الالتواء (Skewness):</strong>
+          <ul>
+            <li><strong>التواء موجب (ذيل يمين):</strong> المرتبات — الأغلبية 5–20 ألف وقلة 100 ألف+ فتسحب المتوسط لليمين (<code>Mode &lt; Median &lt; Mean</code>).</li>
+            <li><strong>التواء سالب (ذيل يسار):</strong> امتحان سهل — الأغلبية 95–100 وطالب أو اثنين 20–40 فتسحب المتوسط لليسار (<code>Mean &lt; Median &lt; Mode</code>).</li>
+          </ul>
+        </li>
+        <li><strong>القاعدة التجريبية (Empirical Rule):</strong> نسب التوزيع الطبيعي الثابتة: <code>μ ± 1σ = 68%</code>، <code>μ ± 2σ = 95%</code>، <code>μ ± 3σ = 99.7%</code>، ومعادلة <code>Mean − Mode ≈ 3(Mean − Median)</code>.</li>
+      </ul>
+    `
+  }
+];
