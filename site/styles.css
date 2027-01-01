@@ -516,6 +516,71 @@ pre code { background: transparent; padding: 0; }
 .link-card strong { display: block; margin-bottom: 0.25rem; }
 .link-card span { font-size: 0.82rem; color: var(--text-muted); }
 
+/* Citation Deep-Links & Raw Unsummarized Sources */
+.cite-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--accent-2);
+  font-family: "JetBrains Mono", "Inter", monospace;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 6px;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: all 0.14s ease;
+}
+.cite-link:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.raw-page {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: 90px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.raw-page.flash-target {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.35);
+}
+.raw-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--accent-2);
+}
+.raw-text {
+  white-space: pre-wrap;
+  font-family: "Inter", "Cairo", sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0;
+}
+.raw-transcript {
+  white-space: pre-wrap;
+  font-family: "Cairo", "Inter", sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--text);
+  direction: auto;
+  margin: 0;
+}
+
 .footer {
   border-top: 1px solid var(--border);
   padding: 1.5rem 0;

@@ -3,6 +3,7 @@
   const ml = window.ML_DATA;
   const mlMcqs = window.ML_MCQS || [];
   const gis = window.GIS_DATA;
+  const gisSources = window.GIS_SOURCES || [];
 
   // Theme toggle
   const root = document.documentElement;
@@ -971,6 +972,8 @@
   let gisQuery = "";
   let gisStudyMode = false;
   let gisAnswers = {};
+  let gisRawDocId = "GIS-1";
+  let gisRawMode = "pages"; // "pages" | "transcript"
 
   const gisTabContent = document.getElementById("gisTabContent");
   const gisTabs = document.querySelectorAll("#gisTabs .tab-btn");
@@ -979,6 +982,47 @@
   function gisMatches(text) {
     if (!gisQuery) return true;
     return text.toLowerCase().includes(gisQuery.toLowerCase());
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function linkifyGisCitations(html) {
+    return html.replace(
+      /\b(GIS-1|GIS-2|GIS-3|GIS-4|GIS-5|GIS-Book|Generalization)\s+pp?\.\s*(\d+)(?:[–-]\d+)?/g,
+      (match, srcId, firstPage) =>
+        `<button type="button" class="cite-link" data-cite-src="${srcId}" data-cite-page="${firstPage}" title="Jump to raw unsummarized ${srcId} page ${firstPage}">📖 ${match} ↗</button>`
+    );
+  }
+
+  function jumpToGisRawSource(srcId, pageNum) {
+    gisTab = "raw";
+    gisRawDocId = srcId;
+    gisRawMode = "pages";
+    gisQuery = "";
+    if (gisSearch) gisSearch.value = "";
+    gisTabs.forEach((x) => x.classList.toggle("active", x.dataset.tab === "raw"));
+    renderGISTab();
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`raw-${srcId}-p${pageNum}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("flash-target");
+        setTimeout(() => el.classList.remove("flash-target"), 2800);
+      }
+    });
+  }
+
+  function bindGisCitationLinks() {
+    gisTabContent.querySelectorAll(".cite-link[data-cite-src]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        jumpToGisRawSource(btn.dataset.citeSrc, Number(btn.dataset.citePage));
+      });
+    });
   }
 
   function renderGISTab() {
@@ -990,8 +1034,8 @@
       );
       gisTabContent.innerHTML = items.length ? items.map((ch) => `
         <div class="card">
-          <h3>${ch.title} <span class="pill pill-accent">${ch.badge}</span></h3>
-          ${ch.sections.map((s) => `<h4>${s.heading}</h4>${s.html}`).join("")}
+          <h3>${linkifyGisCitations(ch.title)} <span class="pill pill-accent">${ch.badge}</span></h3>
+          ${ch.sections.map((s) => `<h4>${linkifyGisCitations(s.heading)}</h4>${linkifyGisCitations(s.html)}`).join("")}
         </div>
       `).join("") : `<div class="card">No GIS chapters matched "<strong>${gisQuery}</strong>".</div>`;
     }
@@ -1001,17 +1045,79 @@
       gisTabContent.innerHTML = items.length ? items.map((r) => `
         <div class="card">
           <h3>${r.title} <span class="pill pill-urgent">${r.badge}</span></h3>
-          ${r.body}
+          ${linkifyGisCitations(r.body)}
         </div>
       `).join("") : `<div class="card">No lecture recording notes matched "<strong>${gisQuery}</strong>".</div>`;
+    }
+
+    else if (gisTab === "raw") {
+      const activeDoc = gisSources.find((d) => d.id === gisRawDocId) || gisSources[0];
+      if (!activeDoc) {
+        gisTabContent.innerHTML = `<div class="card">Raw sources not loaded.</div>`;
+        return;
+      }
+      if (gisRawMode === "transcript" && !activeDoc.transcript) gisRawMode = "pages";
+
+      const pagesFiltered = activeDoc.pages.filter((p) =>
+        gisMatches(`page ${p.page} ${p.text}`)
+      );
+
+      gisTabContent.innerHTML = `
+        <div class="card" style="padding:1rem 1.2rem;">
+          <div style="font-weight:700;margin-bottom:0.65rem;">Select Raw Unsummarized Source (Full Official Text + Full Lecture Transcripts):</div>
+          <div class="filter-row" style="margin-bottom:0.75rem;">
+            ${gisSources.map((d) => `
+              <button class="tab-btn ${d.id === activeDoc.id ? "active" : ""}" data-raw-doc="${d.id}">
+                ${d.id} (${d.pages.length} pp${d.transcript ? " + 🎙️" : ""})
+              </button>
+            `).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+            <div style="font-weight:700;color:var(--accent-2);">${activeDoc.title}</div>
+            ${activeDoc.transcript ? `
+              <div class="segmented">
+                <button class="seg-btn ${gisRawMode === "pages" ? "active" : ""}" data-raw-mode="pages">📄 Official PDF Pages (${activeDoc.pages.length})</button>
+                <button class="seg-btn ${gisRawMode === "transcript" ? "active" : ""}" data-raw-mode="transcript">🎙️ Full Recording Transcript</button>
+              </div>
+            ` : `<span class="muted" style="font-size:0.82rem;">No local recording transcript paired with this PDF yet</span>`}
+          </div>
+        </div>
+
+        ${gisRawMode === "pages" ? (
+          pagesFiltered.length ? pagesFiltered.map((p) => `
+            <article class="raw-page" id="raw-${activeDoc.id}-p${p.page}">
+              <div class="raw-page-head">
+                <span>${activeDoc.id} · Page ${p.page}</span>
+                <span class="muted" style="font-weight:400;">Raw Unsummarized Source Text</span>
+              </div>
+              <div class="raw-text">${escapeHtml(p.text)}</div>
+            </article>
+          `).join("") : `<div class="card">No pages in <strong>${activeDoc.id}</strong> matched "<strong>${gisQuery}</strong>".</div>`
+        ) : `
+          <article class="raw-page">
+            <div class="raw-page-head">
+              <span>🎙️ ${activeDoc.transcriptTitle}</span>
+              <span class="muted" style="font-weight:400;">Full Unsummarized Lecture Transcript</span>
+            </div>
+            <div class="raw-transcript">${escapeHtml(activeDoc.transcript)}</div>
+          </article>
+        `}
+      `;
+
+      gisTabContent.querySelectorAll("[data-raw-doc]").forEach((b) =>
+        b.addEventListener("click", () => { gisRawDocId = b.dataset.rawDoc; gisRawMode = "pages"; renderGISTab(); })
+      );
+      gisTabContent.querySelectorAll("[data-raw-mode]").forEach((b) =>
+        b.addEventListener("click", () => { gisRawMode = b.dataset.rawMode; renderGISTab(); })
+      );
     }
 
     else if (gisTab === "diagrams") {
       const items = gis.diagrams.filter((d) => gisMatches(d.title + " " + d.caption));
       gisTabContent.innerHTML = items.length ? items.map((d) => `
         <div class="card">
-          <h3>${d.title} <span class="pill pill-live">Visual Aid</span></h3>
-          <p class="muted" style="margin-bottom:0.85rem;">${d.caption}</p>
+          <h3>${linkifyGisCitations(d.title)} <span class="pill pill-live">Visual Aid</span></h3>
+          <p class="muted" style="margin-bottom:0.85rem;">${linkifyGisCitations(d.caption)}</p>
           ${d.svg}
         </div>
       `).join("") : `<div class="card">No diagrams matched "<strong>${gisQuery}</strong>".</div>`;
@@ -1021,8 +1127,8 @@
       const items = gis.comparisons.filter((c) => gisMatches(c.title + " " + c.html));
       gisTabContent.innerHTML = items.length ? items.map((c) => `
         <div class="card">
-          <h3>${c.title} <span class="pill pill-warn">Comparison Ready</span></h3>
-          ${c.html}
+          <h3>${linkifyGisCitations(c.title)} <span class="pill pill-warn">Comparison Ready</span></h3>
+          ${linkifyGisCitations(c.html)}
         </div>
       `).join("") : `<div class="card">No comparisons matched "<strong>${gisQuery}</strong>".</div>`;
     }
@@ -1031,8 +1137,8 @@
       const items = gis.lists.filter((l) => gisMatches(l.title + " " + l.mnemonic + " " + l.items.join(" ")));
       gisTabContent.innerHTML = items.length ? items.map((l) => `
         <div class="card">
-          <h3>${l.title} <span class="pill pill-live">🧠 ${l.mnemonic}</span></h3>
-          <ol>${l.items.map((it) => `<li>${it}</li>`).join("")}</ol>
+          <h3>${linkifyGisCitations(l.title)} <span class="pill pill-live">🧠 ${l.mnemonic}</span></h3>
+          <ol>${l.items.map((it) => `<li>${linkifyGisCitations(it)}</li>`).join("")}</ol>
         </div>
       `).join("") : `<div class="card">No lists matched "<strong>${gisQuery}</strong>".</div>`;
     }
@@ -1043,7 +1149,7 @@
       const correctCount = Object.entries(gisAnswers).filter(([i, v]) => gis.mcqs[i] && gis.mcqs[i].ans === v).length;
       gisTabContent.innerHTML = `
         <div class="quiz-scorebar" style="flex-wrap:wrap;gap:0.6rem;">
-          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${gis.mcqs.length} source-verified MCQs)</span></div>
+          <div><strong>Score:</strong> ${correctCount} / ${answeredCount} answered <span class="muted">(Showing ${filtered.length} of ${gis.mcqs.length} source-verified MCQs · Click any 📖 citation to verify in raw text!)</span></div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" id="toggleGisStudy">${gisStudyMode ? "Quiz Mode" : "Show All Answers"}</button>
             <button class="btn btn-ghost btn-sm" id="resetGisQuiz">Reset Score</button>
@@ -1066,7 +1172,7 @@
                   return `<button class="${cls}" data-gis-q="${origIdx}" data-gis-o="${j}" ${isDone ? "disabled" : ""}>${String.fromCharCode(65 + j)}. ${opt}</button>`;
                 }).join("")}
               </div>
-              <div class="quiz-exp ${isDone ? "show" : ""}">📖 ${item.exp}</div>
+              <div class="quiz-exp ${isDone ? "show" : ""}">${linkifyGisCitations(item.exp)}</div>
             </div>
           `;
         }).join("")}
@@ -1080,6 +1186,8 @@
         });
       });
     }
+
+    bindGisCitationLinks();
   }
 
   gisTabs.forEach((b) => {
