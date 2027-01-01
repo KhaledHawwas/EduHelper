@@ -368,7 +368,8 @@ html, body {
   margin-bottom: 1rem;
   box-shadow: var(--shadow);
 }
-.card h3 { margin: 0 0 0.65rem; font-size: 1.12rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.card h3 { margin: 0 0 0.65rem; font-size: 1.12rem; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
+.card-title-text { display: inline; line-height: 1.45; flex: 1 1 auto; }
 .card h4 { margin: 1rem 0 0.4rem; font-size: 0.96rem; color: var(--accent-2); }
 .card ul { margin: 0.35rem 0 0.5rem; padding-left: 1.25rem; }
 .card li { margin-bottom: 0.3rem; font-size: 0.9rem; }
@@ -543,42 +544,125 @@ pre code { background: transparent; padding: 0; }
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.2rem;
-  margin-bottom: 0.85rem;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 0.95rem;
   scroll-margin-top: 90px;
+  box-shadow: var(--shadow);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .raw-page.flash-target {
   border-color: var(--accent-2);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.38);
 }
 .raw-page-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.55rem;
-  padding-bottom: 0.4rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border);
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--accent-2);
 }
-.raw-text {
-  white-space: pre-wrap;
+.raw-page-body {
   font-family: "Inter", "Cairo", sans-serif;
-  font-size: 0.88rem;
-  line-height: 1.65;
+  font-size: 0.91rem;
+  line-height: 1.72;
   color: var(--text);
-  margin: 0;
 }
-.raw-transcript {
-  white-space: pre-wrap;
+.raw-page-body .pdf-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-2);
+  margin: 0.85rem 0 0.35rem;
+}
+.raw-page-body .pdf-heading:first-child { margin-top: 0; }
+.raw-page-body p { margin: 0 0 0.55rem; }
+.raw-page-body ul { margin: 0.25rem 0 0.65rem; padding-left: 1.3rem; }
+.raw-page-body li { margin-bottom: 0.28rem; }
+
+/* Rich Markdown Transcript Reader */
+.transcript-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.ts-jump {
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--accent-2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ts-jump:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ts-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.45rem;
+  margin-bottom: 1rem;
+  scroll-margin-top: 90px;
+  box-shadow: var(--shadow);
+}
+.ts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.ts-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+}
+[data-theme="light"] .ts-badge { color: #4338ca; }
+.ts-title { font-weight: 700; font-size: 1.02rem; }
+.md-body {
   font-family: "Cairo", "Inter", sans-serif;
-  font-size: 0.94rem;
-  line-height: 1.8;
+  font-size: 0.96rem;
+  line-height: 1.88;
   color: var(--text);
-  direction: auto;
-  margin: 0;
+}
+.md-body h1, .md-body h2, .md-body h3, .md-body h4 {
+  color: var(--accent-2);
+  margin: 1rem 0 0.45rem;
+  line-height: 1.35;
+}
+.md-body p { margin: 0 0 0.7rem; }
+.md-body ul, .md-body ol { margin: 0.3rem 0 0.75rem; padding-inline-start: 1.45rem; }
+.md-body li { margin-bottom: 0.35rem; }
+.md-body blockquote {
+  margin: 0.65rem 0;
+  padding: 0.65rem 1rem;
+  border-inline-start: 3px solid var(--accent-2);
+  background: var(--bg-soft);
+  border-radius: 8px;
+  color: var(--text);
+}
+.md-body strong { color: var(--text); font-weight: 700; }
+.md-body hr { border: none; border-top: 1px dashed var(--border); margin: 1.15rem 0; }
+.back-float {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
 }
 
 .footer {
